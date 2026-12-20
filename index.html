@@ -433,8 +433,14 @@
                         icon: 'fa-envelope-open-text',
                         hint: 'Optional: type a city (e.g. Tokyo, Madrid, New York) in Preview city to test any postcard before takeoff.',
                         fields: [
+                            { key: 'corner', label: 'Corner', type: 'select', value: 'bottom-right', options: [
+                                { value: 'bottom-right', label: 'Bottom right' },
+                                { value: 'bottom-left', label: 'Bottom left' },
+                                { value: 'top-right', label: 'Top right' },
+                                { value: 'top-left', label: 'Top left' }
+                            ] },
                             { key: 'view', label: 'Card view', type: 'select', value: 'auto', options: [
-                                { value: 'auto', label: 'Auto-flip (front & back)' },
+                                { value: 'auto', label: 'Auto (100% front → back → 50%)' },
                                 { value: 'front', label: 'Front only' },
                                 { value: 'back', label: 'Back note only' }
                             ] },
@@ -442,7 +448,7 @@
                                 { value: 'note', label: 'Official sticker note card' },
                                 { value: 'last', label: 'Keep last illustrated postcard' }
                             ] },
-                            { key: 'preview', label: 'Preview city (optional)', placeholder: 'Leave empty for live route', value: '' }
+                            { key: 'preview', label: 'Preview city (optional)', placeholder: 'Leave empty for live route', value: '', required: false }
                         ]
                     }
                 ]

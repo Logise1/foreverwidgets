@@ -9,12 +9,45 @@
     <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/shared.css">
     <style>
-        .w-santa-postcard {
-            padding: 12px;
+        body.obs-mode {
+            display: block;
         }
+        .postcard-stage {
+            position: fixed;
+            inset: 0;
+            padding: 24px;
+            display: flex;
+            pointer-events: none;
+        }
+        .postcard-stage.corner-bottom-right { align-items: flex-end; justify-content: flex-end; }
+        .postcard-stage.corner-bottom-left  { align-items: flex-end; justify-content: flex-start; }
+        .postcard-stage.corner-top-right    { align-items: flex-start; justify-content: flex-end; }
+        .postcard-stage.corner-top-left     { align-items: flex-start; justify-content: flex-start; }
+
+        .postcard-shell {
+            pointer-events: auto;
+            opacity: 0;
+            transform: scale(0.5);
+            transition:
+                opacity 0.38s ease,
+                transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+        }
+        .postcard-stage.corner-bottom-right .postcard-shell { transform-origin: bottom right; }
+        .postcard-stage.corner-bottom-left  .postcard-shell { transform-origin: bottom left; }
+        .postcard-stage.corner-top-right    .postcard-shell { transform-origin: top right; }
+        .postcard-stage.corner-top-left     .postcard-shell { transform-origin: top left; }
+
+        .postcard-shell.is-visible {
+            opacity: 1;
+        }
+        .postcard-shell.is-large {
+            transform: scale(1);
+        }
+
         .postcard-scene {
             container-type: inline-size;
-            width: min(620px, calc(100vw - 32px), calc((100vh - 32px) * 4 / 3));
+            width: min(600px, calc(100vw - 48px), calc((100vh - 48px) * 4 / 3));
             aspect-ratio: 4 / 3;
             perspective: 1200px;
             position: relative;
@@ -175,7 +208,7 @@
             position: absolute;
             left: 50%;
             top: 50%;
-            width: 52%;
+            width: 72%;
             transform: translate(-50%, -50%);
         }
         .postmark {
@@ -301,8 +334,10 @@
     </style>
 </head>
 <body class="obs-mode">
-    <div class="obs-widget w-santa-postcard">
-        <div class="postcard-scene" id="scene" title="Click to flip postcard"></div>
+    <div class="postcard-stage corner-bottom-right" id="stage">
+        <div class="postcard-shell" id="shell">
+            <div class="postcard-scene" id="scene" title="Click to flip postcard"></div>
+        </div>
     </div>
 
     <script src="../js/obs.js"></script>
@@ -310,6 +345,7 @@
     <script src="../js/postcards-data.js"></script>
     <script>
         const NON_CITY_IDS = new Set(['takeoff', 'landing']);
+        const VALID_CORNERS = new Set(['bottom-right', 'bottom-left', 'top-right', 'top-left']);
         const ASSET_BASE = '../img/postcards/';
 
         function hashStopId(id) {
@@ -351,8 +387,7 @@
                     message: `Checking the list twice and loading the sleigh! Our first stop will be ${firstCity.city} once takeoff begins.`,
                     nextCity: firstCity.city,
                     nextPrefix: 'First stop: ',
-                    sticker: ASSET_BASE + 'sticker_sleigh.svg',
-                    countdownMs: state.takeoff - getNow()
+                    sticker: ASSET_BASE + 'sticker_sleigh.svg'
                 };
             }
 
@@ -523,7 +558,7 @@
                     <div class="back-right">
                         <div class="stamp" aria-hidden="true">
                             <img class="stamp-frame" src="${ASSET_BASE}postcard_stamp.svg" alt="" />
-                            <img class="stamp-spark" src="${ASSET_BASE}gemini_spark.png" alt="" />
+                            <img class="stamp-spark" src="${ASSET_BASE}sticker_santa.svg" alt="" />
                         </div>
                         ${buildPostmarkSvg(card.city, card.day)}
                         <div class="address">
@@ -538,27 +573,78 @@
         }
 
         async function start() {
+            const rawCorner = qs('corner', 'bottom-right').toLowerCase();
+            const corner = VALID_CORNERS.has(rawCorner) ? rawCorner : 'bottom-right';
             const viewMode = qs('view', 'auto').toLowerCase();
             const fallbackMode = qs('fallback', 'note').toLowerCase();
             const previewQuery = qs('preview', '');
-            const flipSeconds = Math.max(4, Number(qs('interval', '10')) || 10);
+
+            const stage = document.getElementById('stage');
+            const shell = document.getElementById('shell');
+            const scene = document.getElementById('scene');
+            stage.className = `postcard-stage corner-${corner}`;
 
             const route = await loadSantaRoute();
-            const scene = document.getElementById('scene');
             let currentKey = '';
-            let flipped = viewMode === 'back';
-            let lastFlipAt = Date.now();
+            let transitionToken = 0;
+            let timers = [];
 
-            function applyFlip() {
-                if (scene.classList.contains('note-only')) return;
-                scene.classList.toggle('is-flipped', flipped);
+            function clearTimers() {
+                timers.forEach((id) => clearTimeout(id));
+                timers = [];
+            }
+
+            function schedule(fn, ms, token) {
+                const id = setTimeout(() => {
+                    if (token === transitionToken) fn();
+                }, ms);
+                timers.push(id);
+            }
+
+            function showCardWithReveal(card) {
+                clearTimers();
+                const token = ++transitionToken;
+                const wasVisible = shell.classList.contains('is-visible');
+
+                const enterNewCard = () => {
+                    if (token !== transitionToken) return;
+                    renderCard(scene, card);
+                    scene.classList.toggle('is-flipped', !card.noteOnly && viewMode === 'back');
+                    shell.classList.add('is-large');
+                    requestAnimationFrame(() => {
+                        if (token !== transitionToken) return;
+                        shell.classList.add('is-visible');
+                    });
+
+                    if (card.noteOnly || viewMode !== 'auto') {
+                        schedule(() => {
+                            shell.classList.remove('is-large');
+                        }, 5000, token);
+                        return;
+                    }
+
+                    // 100% Front (4.5s) -> Flip to 100% Back (5.5s) -> Flip to Front & shrink smoothly to 50%
+                    schedule(() => {
+                        scene.classList.add('is-flipped');
+                    }, 4500, token);
+
+                    schedule(() => {
+                        scene.classList.remove('is-flipped');
+                        shell.classList.remove('is-large');
+                    }, 10000, token);
+                };
+
+                if (wasVisible) {
+                    shell.classList.remove('is-visible');
+                    schedule(enterNewCard, 380, token);
+                } else {
+                    enterNewCard();
+                }
             }
 
             scene.addEventListener('click', () => {
                 if (scene.classList.contains('note-only')) return;
-                flipped = !flipped;
-                lastFlipAt = Date.now();
-                applyFlip();
+                scene.classList.toggle('is-flipped');
             });
 
             function tick() {
@@ -566,23 +652,10 @@
                 const card = resolvePostcard(route, state, fallbackMode, previewQuery);
                 if (card.key !== currentKey) {
                     currentKey = card.key;
-                    renderCard(scene, card);
-                    if (viewMode === 'auto') {
-                        flipped = false;
-                        lastFlipAt = Date.now();
-                    } else {
-                        flipped = viewMode === 'back';
-                    }
-                    applyFlip();
+                    showCardWithReveal(card);
                 } else if (card.key === 'pre') {
                     const dateEl = document.getElementById('note-date');
                     if (dateEl) dateEl.textContent = 'Takeoff in ' + santaFormatDuration(state.takeoff - getNow());
-                }
-
-                if (viewMode === 'auto' && !card.noteOnly && Date.now() - lastFlipAt >= flipSeconds * 1000) {
-                    flipped = !flipped;
-                    lastFlipAt = Date.now();
-                    applyFlip();
                 }
             }
 

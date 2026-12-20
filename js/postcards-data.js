@@ -3,7 +3,7 @@ const POSTCARD_UI = {
   "recipientName": "Mrs. Claus",
   "recipientStreet": "123 Elf Road",
   "recipientCity": "North Pole, 88888",
-  "madeWithGemini": "Made with Gemini",
+  "madeWithGemini": "Made with love",
   "nextStop": "Off to {city} next!",
   "santaSignature": "Santa"
 };
