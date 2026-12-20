@@ -628,15 +628,23 @@
                         return;
                     }
 
-                    // Stay at 100% (Front 4.5s -> single flip to Back 5.5s) -> dock smoothly to 50%
+                    // Stay at 100% showing each face twice: Front -> Back -> Front -> Back, then dock to 50%
                     schedule(() => {
                         scene.classList.add('is-flipped');
-                    }, 4500, token);
+                    }, 4000, token);
+
+                    schedule(() => {
+                        scene.classList.remove('is-flipped');
+                    }, 8500, token);
+
+                    schedule(() => {
+                        scene.classList.add('is-flipped');
+                    }, 12500, token);
 
                     schedule(() => {
                         scene.classList.remove('is-flipped');
                         shell.classList.remove('is-large');
-                    }, 10000, token);
+                    }, 17000, token);
                 };
 
                 if (wasVisible) {
