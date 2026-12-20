@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Current Santa Postcard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/shared.css">
+    <style>
+        .w-santa-postcard {
+            padding: 12px;
+        }
+        .postcard-scene {
+            container-type: inline-size;
+            width: min(620px, calc(100vw - 32px), calc((100vh - 32px) * 4 / 3));
+            aspect-ratio: 4 / 3;
+            perspective: 1200px;
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+        }
+        .postcard-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+            background: #fffdf7;
+        }
+        .postcard-front {
+            border: 6px solid #fff;
+            transform: rotateY(0deg);
+        }
+        .postcard-back {
+            transform: rotateY(180deg);
+            display: grid;
+            grid-template-columns: 1.14fr 0.2cqw 1fr;
+            column-gap: 4.4cqw;
+            padding: 6.2cqw 5.8cqw 5.8cqw 6.2cqw;
+            border-radius: 9px;
+            background: radial-gradient(ellipse at 48% 46%, #efe4cf 0%, #eadbc2 68%, #e3d3b7 100%);
+            box-shadow:
+                inset 0 0 0 1px rgba(125, 98, 64, 0.22),
+                inset 0 0 18px rgba(120, 90, 50, 0.08),
+                0 14px 34px rgba(0, 0, 0, 0.38);
+            color: #2f2923;
+        }
+        .postcard-scene.is-flipped .postcard-front {
+            transform: rotateY(-180deg);
+        }
+        .postcard-scene.is-flipped .postcard-back {
+            transform: rotateY(0deg);
+        }
+        .postcard-scene.note-only {
+            cursor: default;
+        }
+        .front-illustration {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .front-overlay {
+            position: absolute;
+            inset: auto 0 0 0;
+            padding: clamp(16px, 4cqw, 36px) clamp(14px, 2.8cqw, 26px) clamp(10px, 2cqw, 18px);
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.74));
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 10px;
+        }
+        .location-label {
+            display: flex;
+            flex-direction: column;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+        }
+        .location-label .city {
+            font-family: var(--font-heading);
+            font-size: clamp(20px, 4.4cqw, 40px);
+            line-height: 1.08;
+        }
+        .location-label .region {
+            font-size: clamp(11px, 2.1cqw, 19px);
+            font-weight: 600;
+            opacity: 0.92;
+        }
+        .stop-badge {
+            font-size: clamp(10px, 1.8cqw, 14px);
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(255, 215, 0, 0.55);
+            color: #ffd700;
+            padding: 0.8cqw 1.8cqw;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .inset-frame {
+            position: absolute;
+            inset: 2.3cqw;
+            border: 0.22cqw solid rgba(158, 138, 110, 0.55);
+            border-radius: 3px;
+            pointer-events: none;
+        }
+        .inset-frame::after {
+            content: '';
+            position: absolute;
+            inset: 0.55cqw;
+            border: 0.12cqw solid rgba(158, 138, 110, 0.32);
+            border-radius: 2px;
+        }
+        .back-left {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-inline-end: 0.4cqw;
+            min-height: 0;
+            overflow: hidden;
+        }
+        .dispatch-message,
+        .dispatch-next,
+        .dispatch-signature {
+            margin: 0;
+            font-family: var(--font-body);
+            font-weight: 500;
+            font-size: var(--note-size, 3.35cqw);
+            line-height: var(--note-lh, 1.46);
+            color: #2f2923;
+        }
+        .dispatch-next {
+            margin-top: var(--note-gap, 0.95em);
+            font-weight: 700;
+            color: #7c2d12;
+        }
+        .dispatch-signature {
+            margin: 1.8cqw 0.6cqw 0 0;
+            align-self: flex-end;
+            font-family: var(--font-heading);
+            font-size: calc(var(--note-size, 3.35cqw) * 1.28);
+            color: #b01b1d;
+        }
+        .back-divider {
+            background: #b5a48a;
+            margin: 1.4cqw 0 1.2cqw;
+            border-radius: 1px;
+        }
+        .back-right {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        .stamp {
+            position: absolute;
+            top: 0;
+            inset-inline-end: 0;
+            width: 14.8cqw;
+            aspect-ratio: 150 / 180;
+            z-index: 1;
+        }
+        .stamp-frame {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .stamp-spark {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 52%;
+            transform: translate(-50%, -50%);
+        }
+        .postmark {
+            position: absolute;
+            top: 10.6cqw;
+            inset-inline-end: 8.6cqw;
+            width: 30.2cqw;
+            height: auto;
+            color: #443a32;
+            overflow: visible;
+            mix-blend-mode: multiply;
+            opacity: 0.86;
+            z-index: 2;
+            pointer-events: none;
+        }
+        .pm-arc {
+            font: 600 56px var(--font-body);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            fill: currentColor;
+        }
+        .pm-brand {
+            font-size: 56px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: none;
+        }
+        .pm-date {
+            font-family: var(--font-body);
+            font-weight: 700;
+            text-transform: uppercase;
+            fill: currentColor;
+        }
+        .pm-month { font-size: 48px; letter-spacing: 0.08em; }
+        .pm-day { font-size: 62px; }
+        .address {
+            margin-top: auto;
+            margin-bottom: 1.2cqw;
+            display: flex;
+            flex-direction: column;
+        }
+        .address-line {
+            display: flex;
+            align-items: flex-end;
+            height: 6.4cqw;
+            padding: 0 1cqw 0.45cqw;
+            border-bottom: 0.22cqw solid #b5a48a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .address-line span {
+            font-size: 3.1cqw;
+            line-height: 1.15;
+            font-weight: 600;
+            color: #2f2923;
+        }
+
+        /* Note-only cardstock (stops without dedicated illustration & pre-flight) */
+        .note-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 6.8cqw 7.4cqw 5.8cqw;
+            border-radius: 9px;
+            background: radial-gradient(ellipse at 48% 46%, #efe4cf 0%, #eadbc2 68%, #e3d3b7 100%);
+            box-shadow:
+                inset 0 0 0 1px rgba(125, 98, 64, 0.22),
+                inset 0 0 18px rgba(120, 90, 50, 0.08),
+                0 14px 34px rgba(0, 0, 0, 0.38);
+            color: #2f2923;
+        }
+        .note-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 2cqw;
+            border-bottom: 0.2cqw solid rgba(158, 138, 110, 0.45);
+            padding-bottom: 1.4cqw;
+        }
+        .note-city {
+            font-family: var(--font-heading);
+            font-size: 5cqw;
+            color: #b01b1d;
+            line-height: 1.05;
+        }
+        .note-date {
+            font-size: 2.5cqw;
+            font-weight: 700;
+            color: #645847;
+            white-space: nowrap;
+        }
+        .note-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .note-signoff {
+            display: flex;
+            align-items: flex-end;
+            gap: 3cqw;
+            margin-top: 2.2cqw;
+        }
+        .note-sticker {
+            flex: 0 0 auto;
+            width: 19cqw;
+            height: auto;
+            filter: drop-shadow(0 0.55cqw 0.9cqw rgba(47, 41, 35, 0.22));
+            transform: rotate(-6deg);
+        }
+        .note-signoff-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: end;
+            margin-inline-start: auto;
+            min-width: 0;
+        }
+        .note-signoff-text .dispatch-next { margin-top: 0; }
+        .note-signoff-text .dispatch-signature { margin: 1.2cqw 0 0; }
+    </style>
+</head>
+<body class="obs-mode">
+    <div class="obs-widget w-santa-postcard">
+        <div class="postcard-scene" id="scene" title="Click to flip postcard"></div>
+    </div>
+
+    <script src="../js/obs.js"></script>
+    <script src="../js/santa.js"></script>
+    <script src="../js/postcards-data.js"></script>
+    <script>
+        const NON_CITY_IDS = new Set(['takeoff', 'landing']);
+        const ASSET_BASE = '../img/postcards/';
+
+        function hashStopId(id) {
+            let h = 0;
+            for (let i = 0; i < id.length; i++) {
+                h = (h * 31 + id.charCodeAt(i)) >>> 0;
+            }
+            return h;
+        }
+
+        function noteSizingVars(message, nextLine, noteOnly) {
+            const total = (message || '').length + (nextLine || '').length;
+            if (noteOnly) {
+                const t = Math.max(0, Math.min(1, (total - 195) / 140));
+                return `--note-size:${(3.35 - t * 0.65).toFixed(2)}cqw;--note-lh:${(1.48 - t * 0.12).toFixed(2)};--note-gap:${(0.95 - t * 0.2).toFixed(2)}em;`;
+            }
+            const t = Math.max(0, Math.min(1, (total - 150) / 115));
+            return `--note-size:${(3.35 - t * 0.85).toFixed(2)}cqw;--note-lh:${(1.46 - t * 0.14).toFixed(2)};--note-gap:${(0.95 - t * 0.25).toFixed(2)}em;`;
+        }
+
+        function resolvePostcard(route, state, fallbackMode, previewQuery) {
+            if (previewQuery) {
+                const match = santaFindStop(route, previewQuery);
+                if (match) {
+                    const idx = route.indexOf(match);
+                    const next = idx >= 0 && idx < route.length - 1 ? route[idx + 1] : null;
+                    return buildCardForStop(match, next, idx + 1, route.length, fallbackMode, route);
+                }
+            }
+
+            if (state.phase === 'pre') {
+                const firstCity = route[1] || route[0];
+                return {
+                    key: 'pre',
+                    noteOnly: true,
+                    city: "Santa's Village",
+                    region: 'North Pole',
+                    dateLabel: 'Pre-flight',
+                    message: `Checking the list twice and loading the sleigh! Our first stop will be ${firstCity.city} once takeoff begins.`,
+                    nextCity: firstCity.city,
+                    nextPrefix: 'First stop: ',
+                    sticker: ASSET_BASE + 'sticker_sleigh.svg',
+                    countdownMs: state.takeoff - getNow()
+                };
+            }
+
+            if (state.phase === 'done') {
+                const lastCity = findLastIllustratedStop(route, route.length - 1);
+                if (lastCity) {
+                    return buildCardForStop(lastCity, null, route.length, route.length, 'last', route);
+                }
+                return {
+                    key: 'done',
+                    noteOnly: true,
+                    city: "Santa's Village",
+                    region: 'North Pole',
+                    dateLabel: 'Dec 25',
+                    message: 'Every gift is under a tree and the reindeer are resting back home at the North Pole!',
+                    nextCity: '',
+                    sticker: ASSET_BASE + 'sticker_presents.svg'
+                };
+            }
+
+            const stop = state.current || route[0];
+            return buildCardForStop(stop, state.next, state.visited, route.length, fallbackMode, route);
+        }
+
+        function findLastIllustratedStop(route, uptoIdx) {
+            for (let i = Math.min(uptoIdx, route.length - 1); i >= 0; i--) {
+                if (POSTCARDS_BY_STOP_ID[route[i].id]) return route[i];
+            }
+            return null;
+        }
+
+        function buildCardForStop(stop, nextStop, stopNumber, totalStops, fallbackMode, route) {
+            let target = stop;
+            let next = nextStop;
+            if (!POSTCARDS_BY_STOP_ID[target.id] && fallbackMode === 'last') {
+                const idx = route.indexOf(target);
+                const prev = findLastIllustratedStop(route, idx);
+                if (prev) {
+                    target = prev;
+                    const pIdx = route.indexOf(prev);
+                    next = pIdx < route.length - 1 ? route[pIdx + 1] : null;
+                }
+            }
+
+            const entry = POSTCARDS_BY_STOP_ID[target.id];
+            const nextCity = next && !NON_CITY_IDS.has(next.id) ? next.city : '';
+            if (entry) {
+                return {
+                    key: target.id,
+                    noteOnly: false,
+                    city: target.city,
+                    region: target.region || '',
+                    frontUrl: ASSET_BASE + entry.file,
+                    day: entry.day || 24,
+                    message: entry.message,
+                    nextCity,
+                    stopLabel: `${stopNumber} / ${totalStops}`
+                };
+            }
+
+            const variant = POSTCARD_FALLBACK_NOTES[hashStopId(target.id) % POSTCARD_FALLBACK_NOTES.length];
+            const day = new Date(target.arrival).getUTCDate() === 25 ? 25 : 24;
+            return {
+                key: target.id,
+                noteOnly: true,
+                city: target.city,
+                region: target.region || '',
+                dateLabel: `Dec ${day}`,
+                message: variant.message.replace('{city}', target.city),
+                nextCity,
+                sticker: ASSET_BASE + variant.sticker
+            };
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function buildPostmarkSvg(city, day) {
+            const len = Math.max(1, city.length);
+            const citySize = len <= 13 ? 56 : Math.max(34, Math.min(54, Math.floor(540 / (len * 0.61))));
+            const tracking = len <= 10 ? '0.1em' : len <= 15 ? '0.05em' : '0.02em';
+            const topR = Math.round(204.5 - citySize * 0.36);
+            const dx = (topR * Math.cos((15 * Math.PI) / 180)).toFixed(1);
+            const dy = (topR * Math.sin((15 * Math.PI) / 180)).toFixed(1);
+            const topPath = `M${(683.5 - Number(dx)).toFixed(1)} ${(282.5 + Number(dy)).toFixed(1)} A${topR} ${topR} 0 1 1 ${(683.5 + Number(dx)).toFixed(1)} ${(282.5 + Number(dy)).toFixed(1)}`;
+
+            const brand = POSTCARD_UI.madeWithGemini;
+            const botR = Math.round(205.5 + 56 * 0.36);
+            const botPath = `M${683.5 - botR} 282.5 a${botR} ${botR} 0 0 0 ${botR * 2} 0`;
+
+            return `
+                <svg class="postmark" viewBox="0 0 965 562" aria-hidden="true">
+                    <defs>
+                        <path id="pm-top" d="${topPath}" />
+                        <path id="pm-bottom" d="${botPath}" />
+                    </defs>
+                    <image href="${ASSET_BASE}postcard_postmark.png" width="965" height="562" />
+                    <text class="pm-arc" font-size="${citySize}" letter-spacing="${tracking}">
+                        <textPath href="#pm-top" startOffset="50%" text-anchor="middle">${escapeHtml(city)}</textPath>
+                    </text>
+                    <text class="pm-arc pm-brand">
+                        <textPath href="#pm-bottom" startOffset="50%" text-anchor="middle">${escapeHtml(brand)}</textPath>
+                    </text>
+                    <text class="pm-date pm-month" x="683.5" y="256" text-anchor="middle">DEC</text>
+                    <text class="pm-date pm-day" x="683.5" y="330" text-anchor="middle">${day}</text>
+                </svg>
+            `;
+        }
+
+        function renderCard(scene, card) {
+            const nextLine = card.nextCity
+                ? (card.nextPrefix ? `${card.nextPrefix}${card.nextCity}` : POSTCARD_UI.nextStop.replace('{city}', card.nextCity))
+                : '';
+
+            if (card.noteOnly) {
+                scene.classList.add('note-only');
+                scene.classList.remove('is-flipped');
+                const sizing = noteSizingVars(card.message, nextLine, true);
+                const place = card.region ? `${card.city}, ${card.region}` : card.city;
+                scene.innerHTML = `
+                    <div class="postcard-face note-card" style="${sizing}">
+                        <div class="inset-frame" aria-hidden="true"></div>
+                        <div class="note-header">
+                            <span class="note-city">${escapeHtml(place)}</span>
+                            <span class="note-date" id="note-date">${escapeHtml(card.dateLabel)}</span>
+                        </div>
+                        <div class="note-body">
+                            <p class="dispatch-message">${escapeHtml(card.message)}</p>
+                            <div class="note-signoff">
+                                <img class="note-sticker" src="${card.sticker}" alt="" />
+                                <div class="note-signoff-text">
+                                    ${nextLine ? `<p class="dispatch-next">${escapeHtml(nextLine)}</p>` : ''}
+                                    <p class="dispatch-signature">${escapeHtml(POSTCARD_UI.santaSignature)}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            scene.classList.remove('note-only');
+            const sizing = noteSizingVars(card.message, nextLine, false);
+            scene.innerHTML = `
+                <div class="postcard-face postcard-front">
+                    <img class="front-illustration" src="${card.frontUrl}" alt="${escapeHtml(card.city)}" />
+                    <div class="front-overlay">
+                        <div class="location-label">
+                            <span class="city">${escapeHtml(card.city)}</span>
+                            <span class="region">${escapeHtml(card.region)}</span>
+                        </div>
+                        ${card.stopLabel ? `<span class="stop-badge">${escapeHtml(card.stopLabel)}</span>` : ''}
+                    </div>
+                </div>
+                <div class="postcard-face postcard-back" style="${sizing}">
+                    <div class="inset-frame" aria-hidden="true"></div>
+                    <div class="back-left">
+                        <p class="dispatch-message">${escapeHtml(card.message)}</p>
+                        ${nextLine ? `<p class="dispatch-next">${escapeHtml(nextLine)}</p>` : ''}
+                        <p class="dispatch-signature">${escapeHtml(POSTCARD_UI.santaSignature)}</p>
+                    </div>
+                    <div class="back-divider" aria-hidden="true"></div>
+                    <div class="back-right">
+                        <div class="stamp" aria-hidden="true">
+                            <img class="stamp-frame" src="${ASSET_BASE}postcard_stamp.svg" alt="" />
+                            <img class="stamp-spark" src="${ASSET_BASE}gemini_spark.png" alt="" />
+                        </div>
+                        ${buildPostmarkSvg(card.city, card.day)}
+                        <div class="address">
+                            <div class="address-line"><span>${escapeHtml(POSTCARD_UI.recipientName)}</span></div>
+                            <div class="address-line"><span>${escapeHtml(POSTCARD_UI.recipientStreet)}</span></div>
+                            <div class="address-line"><span>${escapeHtml(POSTCARD_UI.recipientCity)}</span></div>
+                            <div class="address-line" aria-hidden="true"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function start() {
+            const viewMode = qs('view', 'auto').toLowerCase();
+            const fallbackMode = qs('fallback', 'note').toLowerCase();
+            const previewQuery = qs('preview', '');
+            const flipSeconds = Math.max(4, Number(qs('interval', '10')) || 10);
+
+            const route = await loadSantaRoute();
+            const scene = document.getElementById('scene');
+            let currentKey = '';
+            let flipped = viewMode === 'back';
+            let lastFlipAt = Date.now();
+
+            function applyFlip() {
+                if (scene.classList.contains('note-only')) return;
+                scene.classList.toggle('is-flipped', flipped);
+            }
+
+            scene.addEventListener('click', () => {
+                if (scene.classList.contains('note-only')) return;
+                flipped = !flipped;
+                lastFlipAt = Date.now();
+                applyFlip();
+            });
+
+            function tick() {
+                const state = santaState(route);
+                const card = resolvePostcard(route, state, fallbackMode, previewQuery);
+                if (card.key !== currentKey) {
+                    currentKey = card.key;
+                    renderCard(scene, card);
+                    if (viewMode === 'auto') {
+                        flipped = false;
+                        lastFlipAt = Date.now();
+                    } else {
+                        flipped = viewMode === 'back';
+                    }
+                    applyFlip();
+                } else if (card.key === 'pre') {
+                    const dateEl = document.getElementById('note-date');
+                    if (dateEl) dateEl.textContent = 'Takeoff in ' + santaFormatDuration(state.takeoff - getNow());
+                }
+
+                if (viewMode === 'auto' && !card.noteOnly && Date.now() - lastFlipAt >= flipSeconds * 1000) {
+                    flipped = !flipped;
+                    lastFlipAt = Date.now();
+                    applyFlip();
+                }
+            }
+
+            setInterval(tick, 1000);
+            tick();
+        }
+
+        start().catch((err) => console.error(err));
+    </script>
+</body>
+</html>

@@ -426,7 +426,25 @@
                         hint: 'Type a city from the route (London, Tokyo, Madrid...) and pick the match.',
                         fields: [{ key: 'city', type: 'santacity', label: 'Your city', placeholder: 'Type a city on the route', value: 'London' }]
                     },
-                    { id: 'santa-facts', file: 'santa-facts.html', title: 'Location Facts', desc: 'Short fact about the city Santa is visiting.', icon: 'fa-book-open', fields: [] }
+                    { id: 'santa-facts', file: 'santa-facts.html', title: 'Location Facts', desc: 'Short fact about the city Santa is visiting.', icon: 'fa-book-open', fields: [] },
+                    {
+                        id: 'santa-postcard', file: 'santa-postcard.html', title: 'Current Postcard',
+                        desc: 'Official Santa Tracker postcard for the current stop on the route (clicks or auto-flips between front & back).',
+                        icon: 'fa-envelope-open-text',
+                        hint: 'Optional: type a city (e.g. Tokyo, Madrid, New York) in Preview city to test any postcard before takeoff.',
+                        fields: [
+                            { key: 'view', label: 'Card view', type: 'select', value: 'auto', options: [
+                                { value: 'auto', label: 'Auto-flip (front & back)' },
+                                { value: 'front', label: 'Front only' },
+                                { value: 'back', label: 'Back note only' }
+                            ] },
+                            { key: 'fallback', label: 'Stops without postcard', type: 'select', value: 'note', options: [
+                                { value: 'note', label: 'Official sticker note card' },
+                                { value: 'last', label: 'Keep last illustrated postcard' }
+                            ] },
+                            { key: 'preview', label: 'Preview city (optional)', placeholder: 'Leave empty for live route', value: '' }
+                        ]
+                    }
                 ]
             },
             {
