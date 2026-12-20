@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gifts Delivered</title>
+    <title>Gifts Remaining</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -11,7 +11,8 @@
     <link rel="stylesheet" href="../css/shared.css">
     <style>
         .w-santa-gifts {
-            min-width: 380px;
+            min-width: 440px;
+            max-width: calc(100vw - 24px);
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             border: 4px solid #ffd700;
             border-radius: 22px;
@@ -20,43 +21,309 @@
             color: #fff;
             box-shadow: 0 0 36px rgba(255, 215, 0, 0.18);
         }
-        .w-santa-gifts i { color: #e63946; font-size: 2rem; margin-bottom: 8px; }
-        .w-santa-gifts h2 {
-            font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase;
-            color: #ffd700; margin-bottom: 8px;
+        .w-santa-gifts i {
+            color: #e63946;
+            font-size: 2rem;
+            margin-bottom: 8px;
         }
-        #gifts {
+        .w-santa-gifts h2 {
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #ffd700;
+            margin-bottom: 8px;
+        }
+        .odometer {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             font-family: var(--font-heading);
             font-size: 3.2rem;
-            line-height: 1;
+            line-height: 1.15em;
             text-shadow: 0 3px 0 #e63946;
+            font-variant-numeric: tabular-nums;
         }
-        .sub { margin-top: 10px; color: #94a3b8; font-weight: 700; }
+        .digit-window {
+            height: 1.15em;
+            width: 0.62em;
+            overflow: hidden;
+            position: relative;
+            display: inline-block;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+        }
+        .digit-strip {
+            display: flex;
+            flex-direction: column;
+            will-change: transform, filter;
+        }
+        .digit-cell {
+            height: 1.35em;
+            line-height: 1.35em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+        .ticker-sep {
+            display: inline-block;
+            width: 0.24em;
+            text-align: center;
+            line-height: 1.15em;
+            user-select: none;
+        }
+        .progress-wrap {
+            margin-top: 14px;
+        }
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+        .progress-meta span:last-child {
+            color: #ffd700;
+            font-variant-numeric: tabular-nums;
+        }
+        .bar {
+            height: 18px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 99px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .fill {
+            position: relative;
+            height: 100%;
+            width: 0;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #e63946, #ffd700);
+            overflow: hidden;
+            will-change: width;
+        }
+        .stripes {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: -32px;
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(255, 255, 255, 0.24) 0px,
+                rgba(255, 255, 255, 0.24) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+            will-change: transform;
+        }
+        .sub {
+            margin-top: 12px;
+            color: #94a3b8;
+            font-weight: 700;
+            font-size: 0.88rem;
+            font-variant-numeric: tabular-nums;
+        }
     </style>
 </head>
 <body class="obs-mode">
     <div class="obs-widget w-santa-gifts">
         <i class="fas fa-gift"></i>
-        <h2>Gifts Delivered</h2>
-        <div id="gifts">0</div>
+        <h2 id="title">Gifts Remaining</h2>
+        <div class="odometer" id="gifts">0</div>
+        <div class="progress-wrap">
+            <div class="progress-meta">
+                <span id="prog-label">Progress</span>
+                <span id="prog-pct">0.00%</span>
+            </div>
+            <div class="bar"><div id="fill" class="fill"><div id="stripes" class="stripes"></div></div></div>
+        </div>
         <div class="sub" id="sub">Workshop packing...</div>
     </div>
     <script src="../js/obs.js"></script>
     <script src="../js/santa.js"></script>
     <script>
+        const CELL_H = 1.35;
+        const WIN_H = 1.15;
+        const CENTER_PAD = (CELL_H - WIN_H) / 2;
+
+        function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+        }
+
+        class InfiniteOdometer {
+            constructor(container) {
+                this.container = container;
+                this.digitCount = -1;
+                this.wheels = [];
+            }
+
+            rebuild(digitCount, initialValue) {
+                this.digitCount = digitCount;
+                this.wheels = [];
+                const sample = Math.max(0, Math.floor(initialValue)).toLocaleString('en-US');
+                const frag = document.createDocumentFragment();
+                const seq = ['9', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+
+                let digitIdx = 0;
+                for (let i = 0; i < sample.length; i++) {
+                    const ch = sample[i];
+                    if (ch >= '0' && ch <= '9') {
+                        const power = digitCount - 1 - digitIdx++;
+                        const win = document.createElement('span');
+                        win.className = 'digit-window';
+                        const strip = document.createElement('span');
+                        strip.className = 'digit-strip';
+                        for (let s = 0; s < seq.length; s++) {
+                            const cell = document.createElement('span');
+                            cell.className = 'digit-cell';
+                            cell.textContent = seq[s];
+                            strip.appendChild(cell);
+                        }
+                        win.appendChild(strip);
+                        frag.appendChild(win);
+
+                        const place = Math.pow(10, power);
+                        const exact = initialValue / place;
+                        this.wheels.push({
+                            place,
+                            strip,
+                            phase: exact,
+                            fromInt: Math.floor(exact),
+                            toInt: Math.floor(exact),
+                            animStart: 0
+                        });
+                    } else {
+                        const sep = document.createElement('span');
+                        sep.className = 'ticker-sep';
+                        sep.textContent = ch;
+                        frag.appendChild(sep);
+                    }
+                }
+                this.container.innerHTML = '';
+                this.container.appendChild(frag);
+            }
+
+            update(value, ratePerSec, dtSec, perfNow) {
+                const safeVal = Math.max(0, value);
+                const digitCount = Math.floor(safeVal).toLocaleString('en-US').replace(/\D/g, '').length;
+                if (digitCount !== this.digitCount) {
+                    this.rebuild(digitCount, safeVal);
+                }
+
+                for (let i = 0; i < this.wheels.length; i++) {
+                    const w = this.wheels[i];
+                    const exact = safeVal / w.place;
+                    const vel = ratePerSec / w.place;
+                    const absVel = Math.abs(vel);
+                    let displayVal;
+                    let blurPx = 0;
+
+                    if (absVel > 18) {
+                        const visualSpeed = 18 + 210 * (1 - Math.exp(-(absVel - 18) / 1800));
+                        w.phase += Math.sign(vel) * visualSpeed * dtSec;
+                        displayVal = w.phase;
+                        w.toInt = Math.floor(exact);
+                        blurPx = Math.min(1.6, Math.max(0, (Math.log10(absVel) - 1.2) * 0.5));
+                    } else if (absVel >= 1.0) {
+                        w.phase = exact;
+                        displayVal = exact;
+                        w.toInt = Math.floor(exact);
+                    } else {
+                        const targetInt = Math.floor(exact);
+                        if (targetInt !== w.toInt) {
+                            w.fromInt = w.phase;
+                            w.toInt = targetInt;
+                            w.animStart = perfNow;
+                        }
+                        const elapsed = perfNow - w.animStart;
+                        if (elapsed < 200 && w.animStart > 0) {
+                            w.phase = w.fromInt + (w.toInt - w.fromInt) * easeOutCubic(elapsed / 200);
+                        } else {
+                            w.phase = w.toInt;
+                        }
+                        displayVal = w.phase;
+                    }
+
+                    const wrapped = ((displayVal % 10) + 10) % 10;
+                    const offsetEm = -((1 + wrapped) * CELL_H + CENTER_PAD);
+                    w.strip.style.transform = `translate3d(0, ${offsetEm.toFixed(4)}em, 0)`;
+                    w.strip.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
+                }
+            }
+        }
+
+        function sampleState(route, now) {
+            const state = santaState(route, now);
+            const primary = state.phase === 'pre' ? state.giftsRemaining : state.giftsDelivered;
+            return { state, primary };
+        }
+
         async function start() {
             const route = await loadSantaRoute();
-            function tick() {
-                const state = santaState(route);
-                document.getElementById('gifts').innerText = santaFormatNumber(state.gifts);
-                const sub = document.getElementById('sub');
-                if (state.phase === 'pre') sub.innerText = 'Workshop packing...';
-                else if (state.phase === 'done') sub.innerText = 'Every gift is under a tree';
-                else sub.innerText = 'Around the world and counting';
+            const odometer = new InfiniteOdometer(document.getElementById('gifts'));
+            const titleEl = document.getElementById('title');
+            const progLabelEl = document.getElementById('prog-label');
+            const progPctEl = document.getElementById('prog-pct');
+            const fillEl = document.getElementById('fill');
+            const stripesEl = document.getElementById('stripes');
+            const subEl = document.getElementById('sub');
+
+            let lastPerf = performance.now();
+            let lastMetaUpdate = -1000;
+            let lastSubCount = -1;
+            let stripeOffset = 0;
+
+            function frame(perfNow) {
+                const dtSec = Math.min(0.1, Math.max(0.001, (perfNow - lastPerf) / 1000));
+                lastPerf = perfNow;
+
+                const now = getNow();
+                const cur = sampleState(route, now);
+                const next = sampleState(route, now + 100);
+                const ratePerSec = (next.primary - cur.primary) / 0.1;
+                const { state } = cur;
+
+                odometer.update(cur.primary, ratePerSec, dtSec, perfNow);
+
+                const activeProg = state.phase === 'pre' ? state.prepProgress : state.progress;
+                fillEl.style.width = `${(activeProg * 100).toFixed(4)}%`;
+                progPctEl.textContent = `${(activeProg * 100).toFixed(4)}%`;
+
+                const stripeSpeed = 16 + 44 * Math.log10(1 + Math.abs(ratePerSec));
+                stripeOffset = (stripeOffset + stripeSpeed * dtSec) % 28.284271247461902;
+                stripesEl.style.transform = `translate3d(${stripeOffset.toFixed(3)}px, 0, 0)`;
+
+                const totalGifts = Math.max(0, Math.floor(state.worldPopulation - state.giftsRemaining));
+                const subCount = state.phase === 'pre' ? totalGifts : Math.floor(state.giftsRemaining);
+                if (perfNow - lastMetaUpdate >= 100 || subCount !== lastSubCount) {
+                    lastMetaUpdate = perfNow;
+                    lastSubCount = subCount;
+
+                    progLabelEl.textContent = 'Progress';
+                    if (state.phase === 'pre') {
+                        document.title = 'Gifts Remaining';
+                        titleEl.textContent = 'Gifts Remaining';
+                        subEl.textContent = `${santaFormatNumber(totalGifts)} total gifts`;
+                    } else if (state.phase === 'flying') {
+                        document.title = 'Gifts Delivered';
+                        titleEl.textContent = 'Gifts Delivered';
+                        subEl.textContent = `${santaFormatNumber(state.giftsRemaining)} left · ${santaFormatNumber(state.worldPopulation)} total gifts`;
+                    } else {
+                        document.title = 'Gifts Delivered';
+                        titleEl.textContent = 'Gifts Delivered';
+                        subEl.textContent = `${santaFormatNumber(state.worldPopulation)} total gifts · Every gift is under a tree`;
+                    }
+                }
+
+                requestAnimationFrame(frame);
             }
-            setInterval(tick, 250);
-            tick();
+
+            requestAnimationFrame(frame);
         }
+
         start().catch((err) => console.error(err));
     </script>
 </body>

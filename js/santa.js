@@ -1,4 +1,26 @@
 const SANTA_GIFTS_TOTAL = 8000000000;
+const SANTA_POP_ANCHOR_UTC = Date.UTC(2026, 6, 1, 0, 0, 0);
+const SANTA_POP_ANCHOR_COUNT = 8300678396;
+const SANTA_POP_ANNUAL_GROWTH = 0.0084;
+const SANTA_MS_PER_YEAR = 365.2425 * 86400000;
+
+/** Returns the live estimated world population at timestamp `now`. */
+function santaWorldPopulation(now = getNow()) {
+    const years = (now - SANTA_POP_ANCHOR_UTC) / SANTA_MS_PER_YEAR;
+    return SANTA_POP_ANCHOR_COUNT * Math.pow(1 + SANTA_POP_ANNUAL_GROWTH, years);
+}
+
+/** Computes the off-season window between last year's landing and this year's takeoff. */
+function santaOffSeasonProgress(route, now = getNow()) {
+    const takeoff = route[0].arrival;
+    const landing = route[route.length - 1].arrival;
+    const journeyMs = landing - takeoff;
+    const takeoffYear = new Date(takeoff).getUTCFullYear();
+    const lastLanding = Date.UTC(takeoffYear - 1, 11, 24, 10, 0, 0) + journeyMs;
+    const span = Math.max(1, takeoff - lastLanding);
+    const progress = Math.min(1, Math.max(0, (now - lastLanding) / span));
+    return { lastLanding, takeoff, span, progress };
+}
 
 function santaPad(n) {
     return n < 10 ? '0' + n : String(n);
@@ -114,6 +136,14 @@ function santaState(route, now = getNow()) {
     const visited = currentIndex < 0 ? 0 : currentIndex + 1;
     const kmFlown = currentIndex < 0 ? 0 : santaDistanceKm(route, currentIndex, hopFraction);
     const kmTotal = santaDistanceKm(route, route.length - 1);
+    const worldPopulation = santaWorldPopulation(now);
+    const offSeason = santaOffSeasonProgress(route, now);
+    const giftsTotal = worldPopulation;
+    const giftsDelivered = phase === 'pre' ? 0 : giftsTotal * progress;
+    const giftsPrepared = phase === 'pre' ? giftsTotal * offSeason.progress : giftsTotal;
+    const giftsRemaining = phase === 'pre'
+        ? Math.max(0, giftsTotal - giftsPrepared)
+        : Math.max(0, giftsTotal - giftsDelivered);
 
     return {
         phase,
@@ -122,7 +152,14 @@ function santaState(route, now = getNow()) {
         next,
         upcoming,
         progress,
-        gifts: Math.floor(SANTA_GIFTS_TOTAL * progress),
+        gifts: Math.floor(giftsDelivered),
+        giftsTotal,
+        worldPopulation,
+        lastLanding: offSeason.lastLanding,
+        prepProgress: offSeason.progress,
+        giftsPrepared,
+        giftsDelivered,
+        giftsRemaining,
         takeoff,
         landing,
         total: route.length,
