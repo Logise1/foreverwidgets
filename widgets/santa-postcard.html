@@ -38,6 +38,9 @@
         .postcard-stage.corner-top-right    .postcard-shell { transform-origin: top right; }
         .postcard-stage.corner-top-left     .postcard-shell { transform-origin: top left; }
 
+        .postcard-shell.no-scale-transition {
+            transition: opacity 0.38s ease !important;
+        }
         .postcard-shell.is-visible {
             opacity: 1;
         }
@@ -610,7 +613,9 @@
                     if (token !== transitionToken) return;
                     renderCard(scene, card);
                     scene.classList.toggle('is-flipped', !card.noteOnly && viewMode === 'back');
-                    shell.classList.add('is-large');
+                    shell.classList.add('no-scale-transition', 'is-large');
+                    void shell.offsetWidth;
+                    shell.classList.remove('no-scale-transition');
                     requestAnimationFrame(() => {
                         if (token !== transitionToken) return;
                         shell.classList.add('is-visible');
@@ -623,7 +628,7 @@
                         return;
                     }
 
-                    // 100% Front (4.5s) -> Flip to 100% Back (5.5s) -> Flip to Front & shrink smoothly to 50%
+                    // Stay at 100% (Front 4.5s -> single flip to Back 5.5s) -> dock smoothly to 50%
                     schedule(() => {
                         scene.classList.add('is-flipped');
                     }, 4500, token);
