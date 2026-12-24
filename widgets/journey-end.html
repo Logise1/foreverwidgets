@@ -52,24 +52,13 @@
         </div>
     </div>
     <script src="../js/obs.js"></script>
+    <script src="../js/santa.js"></script>
     <script>
         function pad(n) { return n < 10 ? `0${n}` : n; }
 
         async function start() {
-            const response = await fetch('../route.json');
-            const route = await response.json();
-            const takeoffOriginal = route[0]?.arrival || 1577181600000;
-            const landingOriginal = route[route.length - 1]?.arrival || (takeoffOriginal + 90000000);
-            const journeyMs = landingOriginal - takeoffOriginal;
-
-            const now = new Date();
-            let year = now.getUTCFullYear();
-            let takeoff = Date.UTC(year, 11, 24, 10, 0, 0);
-            let landing = takeoff + journeyMs;
-            if (getNow() > landing) {
-                takeoff = Date.UTC(year + 1, 11, 24, 10, 0, 0);
-                landing = takeoff + journeyMs;
-            }
+            const route = await loadSantaRoute();
+            const landing = route[route.length - 1]?.arrival || (route[0].arrival + 90000000);
 
             function update() {
                 const distance = landing - getNow();

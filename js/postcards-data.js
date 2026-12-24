@@ -148,7 +148,12 @@ const POSTCARDS_BY_STOP_ID = {
   "townsville": {
     "file": "townsville_1200.webp",
     "day": 24,
-    "message": "Balmy summer breezes in Townsville! We flew right past the big pink slopes of Castle Hill above The Strand, with Magnetic Island out across the bay."
+    "message": "Balmy summer breezes in Townsville! We flew right past the big pink slopes of Castle Hill above The Strand and the twinkling marina below."
+  },
+  "mackay": {
+    "file": "mackay_1200.webp",
+    "day": 24,
+    "message": "G'day from Mackay's starry coast! Down on the quiet sandy beach by the rocky headland, a little mob of kangaroos hopped out to watch us fly by!"
   },
   "brisbane": {
     "file": "brisbane_1200.webp",
@@ -253,12 +258,12 @@ const POSTCARDS_BY_STOP_ID = {
   "pyongyang": {
     "file": "pyongyang_1200.webp",
     "day": 24,
-    "message": "A crisp, frosty night as we glided above Pyongyang! Along the frozen Taedong River, the curved roofs of historic Taedong Gate and the lamps of Okryu Bridge stood quiet in the winter snow."
+    "message": "A crisp, frosty night as we glided above Pyongyang! Along the icy Taedong River, the curved roofs of historic Taedong Gate and the lamps of Okryu Bridge stood quiet in the winter snow."
   },
   "yakutsk": {
     "file": "yakutsk_1200.webp",
     "day": 24,
-    "message": "Brrr—even the reindeer felt the minus-forty Siberian frost in Yakutsk! Frosted trees, wooden Old Town towers, and the brightly lit TV tower sparkled across the snowy city blocks."
+    "message": "Brrr—even the reindeer felt the minus-forty Siberian frost in Yakutsk! Frosted trees, the wooden Old Town tower, and the brightly lit TV tower sparkled across the snowy city blocks."
   },
   "irkutsk": {
     "file": "irkutsk_1200.webp",
@@ -303,7 +308,7 @@ const POSTCARDS_BY_STOP_ID = {
   "taipei": {
     "file": "taipei_1200.webp",
     "day": 24,
-    "message": "Warm wishes from Taipei! Climbing above the lush tree ferns on Elephant Mountain, we admired all eight glowing bamboo tiers of Taipei 101 rising over the city."
+    "message": "Warm wishes from Taipei! Climbing above the lush tree ferns on Elephant Mountain, we admired the glowing bamboo tiers of Taipei 101 rising over the city."
   },
   "baguio": {
     "file": "baguio_1200.webp",
@@ -673,7 +678,7 @@ const POSTCARDS_BY_STOP_ID = {
   "abuja": {
     "file": "abuja_1200.webp",
     "day": 24,
-    "message": "Aso Rock's massive granite dome towered under the stars as we soared over the sleek white H-shaped Abuja City Gate and the glowing fountains of Millennium Park!"
+    "message": "Aso Rock's massive granite dome towered under the stars as we soared over the sleek white H-shaped Abuja City Gate and the glowing fountain of Millennium Park!"
   },
   "tunis": {
     "file": "tunis_1200.webp",
@@ -713,7 +718,7 @@ const POSTCARDS_BY_STOP_ID = {
   "belgrade": {
     "file": "belgrade_1200.webp",
     "day": 24,
-    "message": "Snowy greetings from Belgrade! We flew past the lit baroque Clock Tower and brick ramparts of Kalemegdan Fortress overlooking the Sava River and the glowing spire of Ada Bridge."
+    "message": "Snowy greetings from Belgrade! We flew past the lit baroque Clock Tower and stone ramparts of Kalemegdan Fortress overlooking the Sava River and the glowing spire of Ada Bridge."
   },
   "ljubljana": {
     "file": "ljubljana_1200.webp",
@@ -783,7 +788,7 @@ const POSTCARDS_BY_STOP_ID = {
   "netherlands": {
     "file": "netherlands_1200.webp",
     "day": 24,
-    "message": "Vrolijk Kerstfeest from Amsterdam! Bicycles lined the fairy-lit brick canal bridge while narrow stepped-gable houses and glowing canal boats shimmered below our sleigh."
+    "message": "Vrolijk Kerstfeest from Amsterdam! Bicycles lined the fairy-lit brick canal bridge while narrow stepped-gable houses and a glowing canal boat shimmered below our sleigh."
   },
   "antwerp": {
     "file": "antwerp_1200.webp",
@@ -848,7 +853,7 @@ const POSTCARDS_BY_STOP_ID = {
   "divo": {
     "file": "divo_1200.webp",
     "day": 25,
-    "message": "Sweet cocoa in the warm breeze over Divo! We flew past terracotta verandas, cacao groves, and tall palms strung with festive lights across the hills."
+    "message": "Sweet cocoa in the warm breeze over Divo! We flew past festive-lit terracotta verandas, cacao groves, and tall palms below the green hills."
   },
   "gbarnga": {
     "file": "gbarnga_1200.webp",
@@ -878,7 +883,7 @@ const POSTCARDS_BY_STOP_ID = {
   "lisbon": {
     "file": "lisbon_1200.webp",
     "day": 25,
-    "message": "Boa noite from Lisbon! The carved limestone balconies and watchturrets of Belem Tower glowed in warm golden light on the Tagus River bank with the 25 de Abril Bridge shining beyond."
+    "message": "Boa noite from Lisbon! The carved limestone balconies and watch turrets of Belem Tower glowed in warm golden light on the Tagus River bank with the 25 de Abril Bridge shining beyond."
   },
   "bilbao": {
     "file": "bilbao_1200.webp",
@@ -1028,7 +1033,7 @@ const POSTCARDS_BY_STOP_ID = {
   "st_john": {
     "file": "st_john_1200.webp",
     "day": 25,
-    "message": "Music in the snowy air over Saint John's King's Square! We circled the two-storey bandstand with its little brass cornet on top, tucked between winter trees and green tree-shaped lampposts."
+    "message": "Music in the snowy air over Saint John's King's Square! We circled the two-storey bandstand with its little brass cornet on top, tucked between winter trees, green park benches, and warm lampposts."
   },
   "caracas": {
     "file": "caracas_1200.webp",
@@ -1068,7 +1073,7 @@ const POSTCARDS_BY_STOP_ID = {
   "coco_solo": {
     "file": "coco_solo_1200.webp",
     "day": 25,
-    "message": "Watching ships pass through the Panama Canal at Coco Solo! Bright golden lights lined the massive water lock chambers with the sleek Atlantic Bridge spanning the channel behind."
+    "message": "Watching a ship pass through the Panama Canal at Coco Solo! Bright golden lights lined the massive water lock chambers with the sleek Atlantic Bridge spanning the channel behind."
   },
   "montego_bay": {
     "file": "montego_bay_1200.webp",
@@ -1143,7 +1148,7 @@ const POSTCARDS_BY_STOP_ID = {
   "new_haven": {
     "file": "new_haven_1200.webp",
     "day": 25,
-    "message": "Snow is falling softly in Hartford! I waved at Mark Twain's old house as we flew by. Did you know he once wrote a holiday letter pretending to be me? He did a pretty good job!"
+    "message": "Fresh snow blankets Hartford! I waved at Mark Twain's old house as we flew by. Did you know he once wrote a holiday letter pretending to be me? He did a pretty good job!"
   },
   "newport": {
     "file": "newport_1200.webp",
@@ -1198,7 +1203,7 @@ const POSTCARDS_BY_STOP_ID = {
   "toronto": {
     "file": "toronto_1200.webp",
     "day": 25,
-    "message": "Chilly night over Toronto! We followed the big needle tower and the glowing blue stadium dome right off Lake Ontario. Every roof is dusted in snow—my kind of weather!"
+    "message": "Chilly night over Toronto! We followed the big needle tower and the glowing blue stadium dome right off Lake Ontario. Snow blankets the shoreline and icy bay—my kind of weather!"
   },
   "sault_ste_marie": {
     "file": "sault_ste_marie_1200.webp",
@@ -1363,7 +1368,7 @@ const POSTCARDS_BY_STOP_ID = {
   "roswell": {
     "file": "roswell_1200.webp",
     "day": 25,
-    "message": "Are we the only ones flying over Roswell tonight? We tipped our hats to the glowing green alien streetlamps and neon planet windows along Main Street—even the reindeer gave them a cheerful wink!"
+    "message": "Are we the only ones flying over Roswell tonight? We tipped our hats to the glowing green alien streetlamps and a neon planet window along Main Street—even the reindeer gave them a cheerful wink!"
   },
   "colorado_springs": {
     "file": "colorado_springs_1200.webp",

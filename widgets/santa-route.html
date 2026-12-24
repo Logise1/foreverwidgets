@@ -76,16 +76,10 @@
         </div>
     </div>
     <script src="../js/obs.js"></script>
+    <script src="../js/santa.js"></script>
     <script>
         async function start() {
-            const response = await fetch('../route.json');
-            const destinationsArray = await response.json();
-            const takeoffTime2026 = Date.UTC(2026, 11, 24, 10, 0, 0);
-            const baseArrivalOriginal = destinationsArray[0]?.arrival || 1577181600000;
-            const routeData = destinationsArray.map((stop, idx) => {
-                const elapsed = stop.arrival ? (stop.arrival - baseArrivalOriginal) : (idx * 300000);
-                return { ...stop, arrival: takeoffTime2026 + elapsed };
-            });
+            const routeData = await loadSantaRoute();
             const formatTimer = (ms) => {
                 if (ms < 0) return '00:00';
                 const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
