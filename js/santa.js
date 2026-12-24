@@ -60,7 +60,13 @@ function santaMapRoute(raw, takeoffUtc) {
     const base = raw[0]?.arrival || 1577181600000;
     return raw.map((stop, idx) => {
         const elapsed = stop.arrival ? (stop.arrival - base) : (idx * 300000);
-        return { ...stop, arrival: takeoffUtc + elapsed, index: idx };
+        const depElapsed = stop.departure ? (stop.departure - base) : elapsed;
+        return {
+            ...stop,
+            arrival: takeoffUtc + elapsed,
+            departure: takeoffUtc + depElapsed,
+            index: idx
+        };
     });
 }
 
@@ -103,6 +109,47 @@ function santaDistanceKm(route, uptoIndex, fraction = 0) {
     return km;
 }
 
+/** Computes Google Santa Tracker's stop-by-stop gift delivery progress (0..1). */
+function santaGiftProgress(route, now, fallbackProgress) {
+    const last = route[route.length - 1];
+    const finalPresents = last && last.presentsDelivered ? last.presentsDelivered : 0;
+    if (finalPresents <= 0) return fallbackProgress;
+    if (now >= last.arrival) return 1;
+    const firstDep = route[0].departure ?? route[0].arrival;
+    if (now <= firstDep) return 0;
+
+    let idx = route.length - 1;
+    for (let i = 0; i < route.length; i++) {
+        const dep = route[i].departure ?? route[i].arrival;
+        if (now <= dep) {
+            idx = i;
+            break;
+        }
+    }
+    if (idx === 0) return 0;
+
+    const curr = route[idx];
+    const prev = route[idx - 1];
+    const prevPresents = prev.presentsDelivered || 0;
+    const currPresents = curr.presentsDelivered || prevPresents;
+
+    let ratio = 0;
+    if (now >= curr.arrival) {
+        const currDep = curr.departure ?? curr.arrival;
+        const citySpan = Math.max(1, currDep - curr.arrival);
+        const cityRatio = Math.min(1, Math.max(0, (now - curr.arrival) / citySpan));
+        ratio = 0.3 + cityRatio * 0.7;
+    } else {
+        const prevDep = prev.departure ?? prev.arrival;
+        const flightSpan = Math.max(1, curr.arrival - prevDep);
+        const flightRatio = Math.min(1, Math.max(0, (now - prevDep) / flightSpan));
+        ratio = flightRatio * 0.3;
+    }
+
+    const rawPresents = prevPresents + (currPresents - prevPresents) * ratio;
+    return Math.min(1, Math.max(0, rawPresents / finalPresents));
+}
+
 function santaState(route, now = getNow()) {
     const takeoff = route[0].arrival;
     const landing = route[route.length - 1].arrival;
@@ -138,8 +185,9 @@ function santaState(route, now = getNow()) {
     const kmTotal = santaDistanceKm(route, route.length - 1);
     const worldPopulation = santaWorldPopulation(now);
     const offSeason = santaOffSeasonProgress(route, now);
+    const giftProgress = phase === 'pre' ? 0 : santaGiftProgress(route, now, progress);
     const giftsTotal = worldPopulation;
-    const giftsDelivered = phase === 'pre' ? 0 : giftsTotal * progress;
+    const giftsDelivered = phase === 'pre' ? 0 : giftsTotal * giftProgress;
     const giftsPrepared = phase === 'pre' ? giftsTotal * offSeason.progress : giftsTotal;
     const giftsRemaining = phase === 'pre'
         ? Math.max(0, giftsTotal - giftsPrepared)
@@ -152,6 +200,7 @@ function santaState(route, now = getNow()) {
         next,
         upcoming,
         progress,
+        giftProgress,
         gifts: Math.floor(giftsDelivered),
         giftsTotal,
         worldPopulation,

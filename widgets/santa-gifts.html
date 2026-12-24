@@ -288,7 +288,7 @@
 
                 odometer.update(cur.primary, ratePerSec, dtSec, perfNow);
 
-                const activeProg = state.phase === 'pre' ? state.prepProgress : state.progress;
+                const activeProg = state.phase === 'pre' ? state.prepProgress : state.giftProgress;
                 fillEl.style.width = `${(activeProg * 100).toFixed(4)}%`;
                 progPctEl.textContent = `${(activeProg * 100).toFixed(4)}%`;
 
