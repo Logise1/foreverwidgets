@@ -310,11 +310,11 @@
                     } else if (state.phase === 'flying') {
                         document.title = 'Gifts Delivered';
                         titleEl.textContent = 'Gifts Delivered';
-                        subEl.textContent = `${santaFormatNumber(state.giftsRemaining)} left · ${santaFormatNumber(state.worldPopulation)} total gifts`;
+                        subEl.textContent = `${santaFormatNumber(state.giftsRemaining)} left · ${santaFormatNumber(state.giftsTotal)} total gifts`;
                     } else {
                         document.title = 'Gifts Delivered';
                         titleEl.textContent = 'Gifts Delivered';
-                        subEl.textContent = `${santaFormatNumber(state.worldPopulation)} total gifts · Every gift is under a tree`;
+                        subEl.textContent = `${santaFormatNumber(state.giftsTotal)} total gifts · Every gift is under a tree`;
                     }
                 }
 

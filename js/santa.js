@@ -186,7 +186,8 @@ function santaState(route, now = getNow()) {
     const worldPopulation = santaWorldPopulation(now);
     const offSeason = santaOffSeasonProgress(route, now);
     const giftProgress = phase === 'pre' ? 0 : santaGiftProgress(route, now, progress);
-    const giftsTotal = worldPopulation;
+    const finalPresents = route[route.length - 1]?.presentsDelivered || 0;
+    const giftsTotal = (phase !== 'pre' && finalPresents > 0) ? finalPresents : worldPopulation;
     const giftsDelivered = phase === 'pre' ? 0 : giftsTotal * giftProgress;
     const giftsPrepared = phase === 'pre' ? giftsTotal * offSeason.progress : giftsTotal;
     const giftsRemaining = phase === 'pre'
