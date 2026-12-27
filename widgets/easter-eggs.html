@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eggs Delivered</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/easter.css">
+    <style>
+        .w-easter-eggs {
+            min-width: 440px;
+            max-width: calc(100vw - 24px);
+            background: linear-gradient(135deg, #1b1433 0%, #2d2254 100%);
+            border: 4px solid #f9c329;
+            border-radius: 22px;
+            padding: 22px 28px;
+            text-align: center;
+            color: #fff;
+            box-shadow: 0 0 36px rgba(249, 195, 41, 0.18);
+        }
+        .w-easter-eggs i { color: #ff6fa3; font-size: 2rem; margin-bottom: 8px; }
+        .w-easter-eggs h2 {
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #f9c329;
+            margin-bottom: 8px;
+        }
+        .odometer {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-heading);
+            font-size: 3.2rem;
+            line-height: 1.15em;
+            text-shadow: 0 3px 0 #ff6fa3;
+            font-variant-numeric: tabular-nums;
+        }
+        .digit-window {
+            height: 1.15em;
+            width: 0.62em;
+            overflow: hidden;
+            position: relative;
+            display: inline-block;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+        }
+        .digit-strip { display: flex; flex-direction: column; will-change: transform, filter; }
+        .digit-cell {
+            height: 1.35em; line-height: 1.35em;
+            display: flex; align-items: center; justify-content: center; user-select: none;
+        }
+        .ticker-sep { display: inline-block; width: 0.24em; text-align: center; line-height: 1.15em; }
+        .progress-wrap { margin-top: 14px; }
+        .progress-meta {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 0.78rem; font-weight: 700; color: #e2e8f0; margin-bottom: 6px;
+        }
+        .progress-meta span:last-child { color: #f9c329; font-variant-numeric: tabular-nums; }
+        .bar {
+            height: 18px; background: rgba(255, 255, 255, 0.08); border-radius: 99px;
+            overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .fill {
+            position: relative; height: 100%; width: 0; border-radius: 99px;
+            background: linear-gradient(90deg, #ff6fa3, #f9c329, #32c97a); overflow: hidden;
+        }
+        .stripes {
+            position: absolute; top: 0; right: 0; bottom: 0; left: -32px;
+            background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.24) 0px, rgba(255,255,255,0.24) 10px, transparent 10px, transparent 20px);
+        }
+        .sub { margin-top: 12px; color: #c4b5fd; font-weight: 700; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body class="obs-mode">
+    <div class="obs-widget w-easter-eggs">
+        <i class="fas fa-egg"></i>
+        <h2 id="title">Eggs Remaining</h2>
+        <div class="odometer" id="count">0</div>
+        <div class="progress-wrap">
+            <div class="progress-meta">
+                <span id="prog-label">Progress</span>
+                <span id="prog-pct">0.00%</span>
+            </div>
+            <div class="bar"><div id="fill" class="fill"><div id="stripes" class="stripes"></div></div></div>
+        </div>
+        <div class="sub" id="sub">Baskets packing...</div>
+    </div>
+    <script src="../js/obs.js"></script>
+    <script src="../js/easter.js"></script>
+    <script>
+        const CELL_H = 1.35;
+        const WIN_H = 1.15;
+        const CENTER_PAD = (CELL_H - WIN_H) / 2;
+        function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+        class InfiniteOdometer {
+            constructor(container) {
+                this.container = container;
+                this.digitCount = -1;
+                this.wheels = [];
+            }
+            rebuild(digitCount, initialValue) {
+                this.digitCount = digitCount;
+                this.wheels = [];
+                const sample = Math.max(0, Math.floor(initialValue)).toLocaleString('en-US');
+                const frag = document.createDocumentFragment();
+                const seq = ['9', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+                let digitIdx = 0;
+                for (let i = 0; i < sample.length; i++) {
+                    const ch = sample[i];
+                    if (ch >= '0' && ch <= '9') {
+                        const power = digitCount - 1 - digitIdx++;
+                        const win = document.createElement('span');
+                        win.className = 'digit-window';
+                        const strip = document.createElement('span');
+                        strip.className = 'digit-strip';
+                        for (let s = 0; s < seq.length; s++) {
+                            const cell = document.createElement('span');
+                            cell.className = 'digit-cell';
+                            cell.textContent = seq[s];
+                            strip.appendChild(cell);
+                        }
+                        win.appendChild(strip);
+                        frag.appendChild(win);
+                        const place = Math.pow(10, power);
+                        const exact = initialValue / place;
+                        this.wheels.push({ place, strip, phase: exact, fromInt: Math.floor(exact), toInt: Math.floor(exact), animStart: 0 });
+                    } else {
+                        const sep = document.createElement('span');
+                        sep.className = 'ticker-sep';
+                        sep.textContent = ch;
+                        frag.appendChild(sep);
+                    }
+                }
+                this.container.innerHTML = '';
+                this.container.appendChild(frag);
+            }
+            update(value, ratePerSec, dtSec, perfNow) {
+                const safeVal = Math.max(0, value);
+                const digitCount = Math.floor(safeVal).toLocaleString('en-US').replace(/\D/g, '').length;
+                if (digitCount !== this.digitCount) this.rebuild(digitCount, safeVal);
+                for (let i = 0; i < this.wheels.length; i++) {
+                    const w = this.wheels[i];
+                    const exact = safeVal / w.place;
+                    const vel = ratePerSec / w.place;
+                    const absVel = Math.abs(vel);
+                    let displayVal;
+                    let blurPx = 0;
+                    if (absVel > 18) {
+                        const visualSpeed = 18 + 210 * (1 - Math.exp(-(absVel - 18) / 1800));
+                        w.phase += Math.sign(vel) * visualSpeed * dtSec;
+                        displayVal = w.phase;
+                        w.toInt = Math.floor(exact);
+                        blurPx = Math.min(1.6, Math.max(0, (Math.log10(absVel) - 1.2) * 0.5));
+                    } else if (absVel >= 1.0) {
+                        w.phase = exact;
+                        displayVal = exact;
+                        w.toInt = Math.floor(exact);
+                    } else {
+                        const targetInt = Math.floor(exact);
+                        if (targetInt !== w.toInt) {
+                            w.fromInt = w.phase;
+                            w.toInt = targetInt;
+                            w.animStart = perfNow;
+                        }
+                        const elapsed = perfNow - w.animStart;
+                        w.phase = (elapsed < 200 && w.animStart > 0)
+                            ? w.fromInt + (w.toInt - w.fromInt) * easeOutCubic(elapsed / 200)
+                            : w.toInt;
+                        displayVal = w.phase;
+                    }
+                    const wrapped = ((displayVal % 10) + 10) % 10;
+                    w.strip.style.transform = `translate3d(0, ${(-((1 + wrapped) * CELL_H + CENTER_PAD)).toFixed(4)}em, 0)`;
+                    w.strip.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
+                }
+            }
+        }
+
+        async function start() {
+            const data = await loadEasterRoute();
+            const odometer = new InfiniteOdometer(document.getElementById('count'));
+            const titleEl = document.getElementById('title');
+            const fillEl = document.getElementById('fill');
+            const stripesEl = document.getElementById('stripes');
+            const subEl = document.getElementById('sub');
+            const pctEl = document.getElementById('prog-pct');
+            let lastPerf = performance.now();
+            let stripeOffset = 0;
+
+            function frame(perfNow) {
+                const dtSec = Math.min(0.1, Math.max(0.001, (perfNow - lastPerf) / 1000));
+                lastPerf = perfNow;
+                const now = getNow();
+                const cur = easterState(data, now);
+                const next = easterState(data, now + 100);
+                const packing = cur.phase === 'waiting' || cur.phase === 'prelaunch';
+                const primary = packing ? cur.eggsRemaining : cur.eggs;
+                const nextPrimary = packing ? next.eggsRemaining : next.eggs;
+                const ratePerSec = (nextPrimary - primary) / 0.1;
+                odometer.update(primary, ratePerSec, dtSec, perfNow);
+                const pct = packing ? cur.prepProgress : (cur.eggsTotal ? cur.eggs / cur.eggsTotal : 0);
+                fillEl.style.width = `${(pct * 100).toFixed(4)}%`;
+                pctEl.textContent = `${(pct * 100).toFixed(4)}%`;
+                stripeOffset = (stripeOffset + (16 + 44 * Math.log10(1 + Math.abs(ratePerSec))) * dtSec) % 28.28;
+                stripesEl.style.transform = `translate3d(${stripeOffset.toFixed(3)}px, 0, 0)`;
+                if (packing) {
+                    titleEl.textContent = 'Eggs Remaining';
+                    subEl.textContent = `${easterFormatNumber(cur.eggsPrepared)} packed · ${easterFormatNumber(cur.eggsTotal)} total eggs`;
+                } else if (cur.phase === 'flying') {
+                    titleEl.textContent = 'Eggs Delivered';
+                    subEl.textContent = `${easterFormatNumber(cur.eggsRemaining)} left · ${easterFormatNumber(cur.eggsTotal)} total eggs`;
+                } else {
+                    titleEl.textContent = 'Eggs Delivered';
+                    subEl.textContent = `${easterFormatNumber(cur.eggsTotal)} total eggs · Every basket is hidden`;
+                }
+                requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+        }
+        start().catch((err) => console.error(err));
+    </script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easter Arrival Toast</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/easter.css">
+    <style>
+        .w-easter-toast {
+            background: rgba(27, 20, 51, 0.95);
+            border: 3px solid #ff6fa3;
+            border-radius: 20px;
+            padding: 18px 32px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: white;
+            box-shadow: 0 0 40px rgba(255, 111, 163, 0.35);
+            min-width: 460px;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .w-easter-toast.show { transform: translateY(0); opacity: 1; }
+        .w-easter-toast.arriving { border-color: #f9c329; box-shadow: 0 0 50px rgba(249, 195, 41, 0.4); }
+        .toast-icon { font-size: 3.4rem; color: #ff6fa3; }
+        .w-easter-toast.arriving .toast-icon { color: #f9c329; }
+        .toast-content { display: flex; flex-direction: column; gap: 4px; }
+        .toast-content h2 {
+            margin: 0; font-size: 1.15rem; letter-spacing: 2px; text-transform: uppercase;
+            color: #c4b5fd; font-weight: 800;
+        }
+        .w-easter-toast.arriving .toast-content h2 { color: #f9c329; }
+        .toast-content p { margin: 0; font-size: 2rem; font-weight: 800; line-height: 1.1; color: #fff; }
+        .toast-content span { color: #c4b5fd; font-weight: 700; font-size: 0.95rem; }
+    </style>
+</head>
+<body class="obs-mode">
+    <div id="toast" class="obs-widget w-easter-toast">
+        <div class="toast-icon"><i class="fas fa-egg"></i></div>
+        <div class="toast-content">
+            <h2 id="toast-label">UP NEXT</h2>
+            <p id="toast-city">Loading...</p>
+            <span id="toast-sub"></span>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="../js/obs.js"></script>
+    <script src="../js/easter.js"></script>
+    <script>
+        const toast = document.getElementById('toast');
+        const labelEl = document.getElementById('toast-label');
+        const cityEl = document.getElementById('toast-city');
+        const subEl = document.getElementById('toast-sub');
+        const celebrated = new Set();
+        toast.classList.add('show');
+
+        async function start() {
+            const data = await loadEasterRoute();
+            function tick() {
+                const state = easterState(data);
+                toast.classList.toggle('arriving', false);
+                if (state.phase === 'waiting' || state.phase === 'prelaunch') {
+                    labelEl.innerText = 'WAITING ON EASTER ISLAND';
+                    cityEl.innerText = easterFriendlyName(state.current.city);
+                    subEl.innerText = 'Takeoff in ' + easterFormatDuration(state.takeoff - getNow());
+                    return;
+                }
+                if (state.phase === 'done') {
+                    labelEl.innerText = 'JOURNEY COMPLETE';
+                    cityEl.innerText = 'Back at the workshop';
+                    subEl.innerText = 'All eggs delivered';
+                    return;
+                }
+                const justArrived = !state.isFlying && state.current && (getNow() - state.current.arrival) < 8000;
+                if (justArrived) {
+                    toast.classList.add('arriving');
+                    labelEl.innerText = 'NOW ARRIVING';
+                    cityEl.innerText = easterFriendlyName(state.current.city);
+                    subEl.innerText = state.current.region || '';
+                    if (!celebrated.has(state.current.id) && window.confetti) {
+                        celebrated.add(state.current.id);
+                        confetti({ particleCount: 120, spread: 80, origin: { y: 0.8 }, colors: ['#ff6fa3', '#f9c329', '#32c97a', '#9b8cff'] });
+                    }
+                    return;
+                }
+                if (state.isFlying && state.next) {
+                    labelEl.innerText = 'HOPPING TO';
+                    cityEl.innerText = easterFriendlyName(state.next.city);
+                    subEl.innerText = 'Arrives in ' + easterFormatDuration(state.next.arrival - getNow());
+                    return;
+                }
+                if (state.next) {
+                    labelEl.innerText = 'UP NEXT';
+                    cityEl.innerText = easterFriendlyName(state.next.city);
+                    subEl.innerText = 'Departs in ' + easterFormatDuration(state.current.departure - getNow());
+                }
+            }
+            setInterval(tick, 1000);
+            tick();
+        }
+        start().catch((err) => console.error(err));
+    </script>
+</body>
+</html>

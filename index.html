@@ -52,10 +52,178 @@
             color: #94a3b8;
         }
 
+        .sidebar-search {
+            position: relative;
+            padding: 0.85rem 0.9rem 0.55rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-search i {
+            position: absolute;
+            left: 1.45rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            pointer-events: none;
+        }
+
+        .sidebar-search input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border-radius: 10px;
+            padding: 0.68rem 2.1rem 0.68rem 2.15rem;
+            font-family: var(--font-body);
+            font-size: 0.88rem;
+        }
+
+        .sidebar-search input::placeholder {
+            color: #64748b;
+        }
+
+        .sidebar-search input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .sidebar-search .search-clear {
+            position: absolute;
+            right: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 4px;
+            display: none;
+        }
+
+        .sidebar-search.has-query .search-clear {
+            display: block;
+        }
+
+        .search-meta {
+            padding: 0 1.1rem 0.35rem;
+            font-size: 0.72rem;
+            color: #64748b;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .search-empty {
+            padding: 1.1rem 1.2rem;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .nav-group[hidden],
+        .nav-item[hidden],
+        .search-empty[hidden] {
+            display: none !important;
+        }
+
+        .nav-group {
+            margin: 4px 8px;
+        }
+
+        .nav-group-head {
+            width: 100%;
+            margin: 0;
+            padding: 0.72rem 0.8rem;
+            border: 1px solid transparent;
+            background: rgba(255, 255, 255, 0.04);
+            color: #cbd5e1;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            cursor: pointer;
+            font-family: var(--font-body);
+            text-align: left;
+            border-radius: 10px;
+        }
+
+        .nav-group-head:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        .nav-group:not(.collapsed) .nav-group-head {
+            background: rgba(212, 36, 38, 0.16);
+            border-color: rgba(212, 36, 38, 0.28);
+            color: #fff;
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .nav-group-head .nav-count {
+            margin-left: auto;
+            letter-spacing: 0;
+            font-size: 0.68rem;
+            color: #94a3b8;
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.08);
+            min-width: 1.5rem;
+            text-align: center;
+            padding: 0.1rem 0.4rem;
+            border-radius: 999px;
+        }
+
+        .nav-group-head .chevron {
+            font-size: 0.7rem;
+            transition: transform 0.15s;
+        }
+
+        .nav-group.collapsed .chevron {
+            transform: rotate(-90deg);
+        }
+
+        .nav-items {
+            padding: 4px 0 6px;
+            border: 1px solid rgba(212, 36, 38, 0.18);
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            background: rgba(0, 0, 0, 0.18);
+        }
+
+        .nav-group.collapsed .nav-items {
+            display: none;
+        }
+
+        .nav-item mark {
+            background: rgba(255, 215, 0, 0.28);
+            color: inherit;
+            border-radius: 3px;
+            padding: 0 1px;
+        }
+
         .sidebar-nav {
             overflow-y: auto;
-            padding: 0.75rem 0 1.5rem;
+            padding: 0.15rem 0 1.5rem;
             flex: 1;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .sidebar-nav::-webkit-scrollbar,
+        .inspector-body::-webkit-scrollbar,
+        .channel-results::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+            display: none;
+        }
+
+        .inspector-body,
+        .channel-results {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
 
         .nav-section {
@@ -361,8 +529,16 @@
         <aside class="sidebar">
             <div class="sidebar-brand">
                 <h1>All Widgets</h1>
-                <p>Choose, preview and copy</p>
+                <p>Search, preview and copy</p>
             </div>
+            <div class="sidebar-search" id="sidebar-search">
+                <i class="fas fa-search"></i>
+                <input id="widget-search" type="search" placeholder="Search widgets…" autocomplete="off" spellcheck="false">
+                <button class="search-clear" id="search-clear" type="button" aria-label="Clear search">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <p class="search-meta" id="search-meta"></p>
             <nav class="sidebar-nav" id="sidebar-nav"></nav>
         </aside>
 
@@ -451,6 +627,31 @@
                             { key: 'preview', label: 'Preview city (optional)', placeholder: 'Leave empty for live route', value: '', required: false }
                         ]
                     }
+                ]
+            },
+            {
+                title: 'Easter Tracking',
+                icon: 'fa-egg',
+                widgets: [
+                    { id: 'easter-countdown', file: 'easter-countdown.html', title: 'Easter Bunny Countdown', desc: 'Counts down to Easter Eve takeoff (Saturday 09:00 UTC).', icon: 'fa-hourglass-half', tags: 'pascua bunny conejo', fields: [] },
+                    { id: 'easter-route', file: 'easter-route.html', title: 'Easter Route', desc: 'Live hop status along the Easter Bunny route.', icon: 'fa-map-marked-alt', tags: 'pascua bunny conejo', fields: [] },
+                    { id: 'easter-route-wide', file: 'easter-route-wide.html', title: 'Easter Route Wide', desc: 'Same live route in a short wide layout (800×280).', icon: 'fa-panorama', tags: 'pascua bunny', fields: [] },
+                    { id: 'easter-journey-end', file: 'easter-journey-end.html', title: 'Until the Bunny Lands', desc: 'Counts down until the Easter Bunny returns to Easter Island.', icon: 'fa-flag-checkered', tags: 'pascua conejo', fields: [] },
+                    { id: 'easter-now', file: 'easter-now.html', title: 'Bunny Location', desc: 'Big card of the city the Easter Bunny is in right now.', icon: 'fa-location-dot', tags: 'pascua conejo ciudad', fields: [] },
+                    { id: 'easter-lower', file: 'easter-lower.html', title: 'Easter Lower Third', desc: 'Wide bar: now, next stop and time left.', icon: 'fa-window-minimize', tags: 'pascua overlay', fields: [] },
+                    { id: 'easter-toast', file: 'easter-toast.html', title: 'Easter Arrival Toast', desc: 'Pops when the Bunny arrives, otherwise shows the next stop.', icon: 'fa-bell', tags: 'pascua alerta', fields: [] },
+                    { id: 'easter-upcoming', file: 'easter-upcoming.html', title: 'Upcoming Easter Stops', desc: 'Next 8 cities on the hop with timers.', icon: 'fa-list', tags: 'pascua ciudades', fields: [] },
+                    { id: 'easter-progress', file: 'easter-progress.html', title: 'Easter Journey Progress', desc: 'Stops done, km hopped and time until landing.', icon: 'fa-chart-line', tags: 'pascua progreso', fields: [] },
+                    { id: 'easter-eggs', file: 'easter-eggs.html', title: 'Eggs Delivered', desc: 'Live ticker of eggs remaining off-season and delivered in flight.', icon: 'fa-egg', tags: 'pascua huevos eggs', fields: [] },
+                    { id: 'easter-carrots', file: 'easter-carrots.html', title: 'Carrots Eaten', desc: 'How many carrots the Bunny has snacked on so far.', icon: 'fa-carrot', tags: 'pascua zanahorias', fields: [] },
+                    {
+                        id: 'easter-city', file: 'easter-city.html', title: 'When the Bunny Visits You', desc: 'Countdown until the Easter Bunny reaches a city you pick.', icon: 'fa-house-chimney',
+                        tags: 'pascua ciudad visita',
+                        hint: 'Type a city from the hop (London, Tokyo, Madrid...) and pick the match.',
+                        fields: [{ key: 'city', type: 'eastercity', label: 'Your city', placeholder: 'Type a city on the route', value: 'London' }]
+                    },
+                    { id: 'easter-facts', file: 'easter-facts.html', title: 'Easter Location Facts', desc: 'Short fact about the city the Bunny is visiting.', icon: 'fa-book-open', tags: 'pascua facts', fields: [] },
+                    { id: 'easter-photo', file: 'easter-photo.html', title: 'Current Stop Photo', desc: 'Polaroid of the nearest tracker photo for the current stop.', icon: 'fa-camera', tags: 'pascua foto postcard', fields: [] }
                 ]
             },
             {
@@ -790,6 +991,10 @@
                 buildSantaCityField(field);
                 return;
             }
+            if (field.type === 'eastercity') {
+                buildEasterCityField(field);
+                return;
+            }
 
             const label = document.createElement('label');
             label.textContent = field.label;
@@ -927,6 +1132,99 @@
             });
         }
 
+        let easterCityCache = null;
+        async function loadEasterCities() {
+            if (easterCityCache) return easterCityCache;
+            const res = await fetch('easter-route.json');
+            const data = await res.json();
+            const list = Array.isArray(data.destinations) ? data.destinations : [];
+            easterCityCache = list
+                .filter((stop) => !String(stop.region || '').startsWith('pt-') && stop.city !== "Easter Bunny's Workshop")
+                .map((stop) => ({
+                    id: stop.region ? `${stop.city}, ${stop.region}` : stop.city,
+                    city: stop.city,
+                    region: stop.region || '',
+                    label: stop.region ? `${stop.city}, ${stop.region}` : stop.city
+                }));
+            return easterCityCache;
+        }
+
+        function buildEasterCityField(field) {
+            const label = document.createElement('label');
+            label.textContent = field.label;
+            form.appendChild(label);
+
+            const search = document.createElement('input');
+            search.type = 'search';
+            search.placeholder = field.placeholder || 'Type a city on the hop';
+            search.autocomplete = 'off';
+            search.value = field.value || '';
+            form.appendChild(search);
+
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = field.key;
+            hidden.required = field.required !== false;
+            hidden.value = field.value || '';
+            form.appendChild(hidden);
+
+            const status = document.createElement('p');
+            status.className = 'channel-status';
+            status.textContent = field.value ? 'Selected: ' + field.value : 'Start typing a city name.';
+            form.appendChild(status);
+
+            const results = document.createElement('div');
+            results.className = 'channel-results';
+            form.appendChild(results);
+
+            const pickCity = (item) => {
+                hidden.value = item.label;
+                search.value = item.label;
+                status.textContent = 'Selected: ' + item.label;
+                results.innerHTML = '';
+                schedulePreview();
+            };
+
+            const render = (list) => {
+                results.innerHTML = '';
+                if (!list.length) {
+                    status.textContent = 'No matching cities on the hop.';
+                    return;
+                }
+                status.textContent = 'Pick a city:';
+                list.slice(0, 12).forEach((item) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'channel-result';
+                    const nameEl = document.createElement('span');
+                    nameEl.textContent = item.label;
+                    btn.appendChild(nameEl);
+                    btn.addEventListener('click', () => pickCity(item));
+                    results.appendChild(btn);
+                });
+            };
+
+            search.addEventListener('input', async () => {
+                const query = search.value.trim().toLowerCase();
+                hidden.value = search.value.trim();
+                if (query.length < 2) {
+                    results.innerHTML = '';
+                    status.textContent = 'Type at least 2 characters.';
+                    schedulePreview();
+                    return;
+                }
+                status.textContent = 'Searching...';
+                try {
+                    const cities = await loadEasterCities();
+                    render(cities.filter((item) => item.label.toLowerCase().includes(query)));
+                } catch (err) {
+                    status.textContent = 'Could not load the Easter route.';
+                    console.error(err);
+                }
+                schedulePreview();
+            });
+        }
+
         function buildChannelField(field) {
             const label = document.createElement('label');
             label.textContent = field.label;
@@ -1030,6 +1328,38 @@
             });
         }
 
+        function widgetHaystack(section, widget) {
+            return [section.title, widget.title, widget.desc, widget.id, widget.file, widget.tags || '']
+                .join(' ')
+                .toLowerCase();
+        }
+
+        function highlightLabel(text, query) {
+            const span = document.createElement('span');
+            if (!query) {
+                span.textContent = text;
+                return span;
+            }
+            const lower = text.toLowerCase();
+            const q = query.toLowerCase();
+            let from = 0;
+            let idx = lower.indexOf(q);
+            if (idx === -1) {
+                span.textContent = text;
+                return span;
+            }
+            while (idx !== -1) {
+                span.appendChild(document.createTextNode(text.slice(from, idx)));
+                const mark = document.createElement('mark');
+                mark.textContent = text.slice(idx, idx + q.length);
+                span.appendChild(mark);
+                from = idx + q.length;
+                idx = lower.indexOf(q, from);
+            }
+            span.appendChild(document.createTextNode(text.slice(from)));
+            return span;
+        }
+
         function selectWidget(id) {
             const widget = allWidgets().find((item) => item.id === id);
             if (!widget) return;
@@ -1038,6 +1368,9 @@
             document.querySelectorAll('.nav-item').forEach((btn) => {
                 btn.classList.toggle('active', btn.dataset.widget === id);
             });
+            const activeBtn = document.querySelector(`.nav-item[data-widget="${id}"]`);
+            const group = activeBtn?.closest('.nav-group');
+            if (group) setGroupOpen(group, true, true);
 
             titleEl.textContent = widget.title;
             descEl.textContent = widget.desc;
@@ -1052,25 +1385,140 @@
             }
 
             copyBtn.disabled = false;
+            if (location.hash !== '#' + id) {
+                history.replaceState(null, '', '#' + id);
+            }
             updatePreview();
         }
 
+        const searchInput = document.getElementById('widget-search');
+        const searchWrap = document.getElementById('sidebar-search');
+        const searchClear = document.getElementById('search-clear');
+        const searchMeta = document.getElementById('search-meta');
+        const emptySearch = document.createElement('p');
+        emptySearch.className = 'search-empty';
+        emptySearch.hidden = true;
+        emptySearch.textContent = 'No widgets match that search.';
+
+        const OPEN_KEY = 'widgets-open-sections';
+        function loadOpenSections() {
+            try {
+                return new Set(JSON.parse(localStorage.getItem(OPEN_KEY) || '[]'));
+            } catch {
+                return new Set();
+            }
+        }
+        function saveOpenSections() {
+            const ids = [...nav.querySelectorAll('.nav-group:not(.collapsed)')].map((el) => el.dataset.section);
+            localStorage.setItem(OPEN_KEY, JSON.stringify(ids));
+        }
+        function syncGroupHead(group) {
+            const heading = group.querySelector('.nav-group-head');
+            if (heading) heading.setAttribute('aria-expanded', group.classList.contains('collapsed') ? 'false' : 'true');
+        }
+        function setGroupOpen(group, open, persist) {
+            group.classList.toggle('collapsed', !open);
+            syncGroupHead(group);
+            if (persist) saveOpenSections();
+        }
+
+        const openSections = loadOpenSections();
         SECTIONS.forEach((section) => {
-            const heading = document.createElement('div');
-            heading.className = 'nav-section';
-            heading.innerHTML = `<i class="fas ${section.icon}"></i> ${section.title}`;
-            nav.appendChild(heading);
+            const group = document.createElement('div');
+            group.className = 'nav-group collapsed';
+            group.dataset.section = section.title;
+            if (openSections.has(section.title)) group.classList.remove('collapsed');
+
+            const heading = document.createElement('button');
+            heading.type = 'button';
+            heading.className = 'nav-group-head';
+            heading.setAttribute('aria-expanded', openSections.has(section.title) ? 'true' : 'false');
+            heading.innerHTML = `<i class="fas ${section.icon}"></i><span>${section.title}</span><span class="nav-count">${section.widgets.length}</span><i class="fas fa-chevron-down chevron"></i>`;
+            heading.addEventListener('click', () => {
+                setGroupOpen(group, group.classList.contains('collapsed'), true);
+            });
+            group.appendChild(heading);
+
+            const items = document.createElement('div');
+            items.className = 'nav-items';
             section.widgets.forEach((widget) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'nav-item';
                 btn.dataset.widget = widget.id;
+                btn.dataset.haystack = widgetHaystack(section, widget);
                 const family = widget.iconFamily || 'fas';
-                btn.innerHTML = `<i class="${family} ${widget.icon}"></i><span>${widget.title}</span>`;
+                btn.innerHTML = `<i class="${family} ${widget.icon}"></i>`;
+                const titleSpan = document.createElement('span');
+                titleSpan.className = 'nav-item-label';
+                titleSpan.textContent = widget.title;
+                btn.appendChild(titleSpan);
                 btn.addEventListener('click', () => selectWidget(widget.id));
-                nav.appendChild(btn);
+                items.appendChild(btn);
             });
+            group.appendChild(items);
+            nav.appendChild(group);
         });
+        nav.appendChild(emptySearch);
+
+        function setNavLabel(btn, text, query) {
+            const label = btn.querySelector('.nav-item-label');
+            if (!label) return;
+            const next = highlightLabel(text, query);
+            next.className = 'nav-item-label';
+            label.replaceWith(next);
+        }
+
+        function applySearch(rawQuery) {
+            const query = rawQuery.trim();
+            searchWrap.classList.toggle('has-query', query.length > 0);
+            const q = query.toLowerCase();
+            let shown = 0;
+            let total = 0;
+            nav.querySelectorAll('.nav-group').forEach((group) => {
+                let groupShown = 0;
+                group.querySelectorAll('.nav-item').forEach((btn) => {
+                    total += 1;
+                    const match = !q || (btn.dataset.haystack || '').includes(q);
+                    btn.hidden = !match;
+                    const label = btn.querySelector('.nav-item-label');
+                    if (label) setNavLabel(btn, label.textContent, match ? q : '');
+                    if (match) {
+                        shown += 1;
+                        groupShown += 1;
+                    }
+                });
+                group.hidden = groupShown === 0;
+                if (q) setGroupOpen(group, groupShown > 0, false);
+                else setGroupOpen(group, openSections.has(group.dataset.section) || (!!active && group.querySelector(`.nav-item[data-widget="${active.id}"]`)), false);
+                const countEl = group.querySelector('.nav-count');
+                if (countEl) countEl.textContent = q ? `${groupShown}/${group.querySelectorAll('.nav-item').length}` : group.querySelectorAll('.nav-item').length;
+            });
+            emptySearch.hidden = shown !== 0;
+            searchMeta.textContent = q
+                ? `${shown} of ${total} widgets`
+                : `${total} widgets · click a category`;
+        }
+
+        searchInput.addEventListener('input', () => applySearch(searchInput.value));
+        searchClear.addEventListener('click', () => {
+            searchInput.value = '';
+            applySearch('');
+            searchInput.focus();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === '/' && document.activeElement !== searchInput && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA' && document.activeElement?.tagName !== 'SELECT') {
+                event.preventDefault();
+                searchInput.focus();
+                searchInput.select();
+            }
+            if (event.key === 'Escape' && document.activeElement === searchInput) {
+                searchInput.value = '';
+                applySearch('');
+                searchInput.blur();
+            }
+        });
+        applySearch('');
 
         copyBtn.addEventListener('click', async () => {
             if (!active || missingRequired()) return;
@@ -1082,6 +1530,13 @@
                 copyBtn.innerHTML = original;
                 copyBtn.classList.remove('copied');
             }, 1800);
+        });
+
+        const hashId = decodeURIComponent((location.hash || '').replace(/^#/, ''));
+        if (hashId) selectWidget(hashId);
+        window.addEventListener('hashchange', () => {
+            const id = decodeURIComponent((location.hash || '').replace(/^#/, ''));
+            if (id) selectWidget(id);
         });
     </script>
 </body>

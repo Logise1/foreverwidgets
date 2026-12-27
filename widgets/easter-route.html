@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easter Bunny Route</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/easter.css">
+    <style>
+        .w-route {
+            background: #1b1433 !important;
+            color: white !important;
+            padding: 0 !important;
+            border-radius: 20px;
+            width: 400px;
+            border: 4px solid #ff6fa3;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5) !important;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .route-bg {
+            position: absolute; inset: 0;
+            background-size: cover; background-position: center;
+            z-index: 0; filter: brightness(0.3);
+            transition: background-image 1s ease-in-out;
+        }
+        .route-content { position: relative; z-index: 1; padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        .w-route-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 15px; }
+        .w-route-header i {
+            background: rgba(255,255,255,0.2); color: #ff6fa3; width: 40px; height: 40px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        }
+        .w-route-header h2 { margin: 0; font-size: 1.6rem; color: white; }
+        .w-route-header p { margin: 0; color: rgba(255,255,255,0.7); font-size: 0.8rem; font-weight: 700; }
+        .next-stop-highlight {
+            background: rgba(255, 111, 163, 0.85); border: 2px solid white; padding: 15px;
+            border-radius: 15px; margin-bottom: 20px; text-align: center;
+        }
+        .next-stop-highlight .label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; font-weight: 800; display: block; margin-bottom: 5px; }
+        .next-stop-highlight .city { font-size: 2rem; font-weight: 800; line-height: 1; margin-bottom: 5px; }
+        .next-stop-highlight .timer { font-size: 1.2rem; font-weight: 700; }
+        .sleep-warning { background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); border-radius: 15px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); }
+        .sleep-warning h3 { margin: 0 0 10px 0; font-size: 1rem; color: #f9c329; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+        .city-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+        .city-list li { font-size: 0.95rem; font-weight: 600; padding-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; gap: 10px; }
+        .city-list li:last-child { border-bottom: none; }
+        .city-list li span.time { color: rgba(255,255,255,0.6); font-size: 0.85rem; white-space: nowrap; }
+    </style>
+</head>
+<body class="obs-mode">
+    <div class="obs-widget w-route">
+        <div id="route-bg" class="route-bg"></div>
+        <div class="route-content">
+            <div class="w-route-header">
+                <i class="fas fa-egg"></i>
+                <div>
+                    <h2>Bunny's Route</h2>
+                    <p>Live Delivery Status</p>
+                </div>
+            </div>
+            <div class="next-stop-highlight">
+                <span class="label" id="heading-label">Heading To</span>
+                <div id="next-city" class="city">---</div>
+                <div id="route-timer" class="timer">00:00:00</div>
+            </div>
+            <div class="sleep-warning">
+                <h3><i class="fas fa-moon"></i> Hide those eggs!</h3>
+                <ul id="city-list" class="city-list"></ul>
+            </div>
+        </div>
+    </div>
+    <script src="../js/obs.js"></script>
+    <script src="../js/easter.js"></script>
+    <script>
+        async function start() {
+            const data = await loadEasterRoute();
+            const formatTimer = (ms) => {
+                if (ms < 0) return '00:00';
+                if (ms > 86400000) return `${Math.floor(ms / 86400000)}d ${Math.floor((ms % 86400000) / 3600000)}h`;
+                if (ms > 3600000) return `${Math.floor(ms / 3600000)}h ${Math.floor((ms % 3600000) / 60000)}m`;
+                const minutes = Math.floor((ms % 3600000) / 60000);
+                const seconds = Math.floor((ms % 60000) / 1000);
+                return `${easterPad(minutes)}:${easterPad(seconds)}`;
+            };
+            function updateRoute() {
+                const state = easterState(data);
+                const nextCityEl = document.getElementById('next-city');
+                const timerEl = document.getElementById('route-timer');
+                const bgEl = document.getElementById('route-bg');
+                const listEl = document.getElementById('city-list');
+                const heading = document.getElementById('heading-label');
+                let focus = state.next || state.current;
+                if (state.phase === 'waiting' || state.phase === 'prelaunch') {
+                    heading.innerText = 'Takeoff From';
+                    focus = data.route[0];
+                    nextCityEl.innerText = 'Easter Island';
+                    timerEl.innerText = formatTimer(state.takeoff - getNow());
+                } else if (state.phase === 'done') {
+                    heading.innerText = 'Home';
+                    nextCityEl.innerText = 'Easter Workshop';
+                    timerEl.innerText = 'Done';
+                    focus = data.route[data.route.length - 1];
+                } else if (state.isFlying && state.next) {
+                    heading.innerText = 'Hopping To';
+                    nextCityEl.innerText = easterLocName(state.next);
+                    timerEl.innerText = formatTimer(state.next.arrival - getNow());
+                    focus = state.next;
+                } else {
+                    heading.innerText = 'Now In';
+                    nextCityEl.innerText = easterLocName(state.current);
+                    timerEl.innerText = state.next ? formatTimer(state.current.departure - getNow()) : 'Done';
+                    focus = state.current;
+                }
+                bgEl.style.backgroundImage = focus?.photo_url ? `url('${focus.photo_url}')` : 'none';
+                listEl.innerHTML = '';
+                const upcoming = state.upcoming.filter((stop) => stop !== focus).slice(0, 5);
+                upcoming.forEach((stop) => {
+                    const li = document.createElement('li');
+                    const name = document.createElement('span');
+                    name.textContent = easterLocName(stop);
+                    const time = document.createElement('span');
+                    time.className = 'time';
+                    time.textContent = formatTimer(stop.arrival - getNow());
+                    li.appendChild(name);
+                    li.appendChild(time);
+                    listEl.appendChild(li);
+                });
+            }
+            setInterval(updateRoute, 1000);
+            updateRoute();
+        }
+        start().catch((err) => console.error(err));
+    </script>
+</body>
+</html>

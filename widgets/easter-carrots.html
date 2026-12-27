@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrots Eaten</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/easter.css">
+    <style>
+        .w-easter-carrots {
+            min-width: 380px;
+            background: linear-gradient(135deg, #1b1433 0%, #2d2254 100%);
+            border: 4px solid #ff9a4a;
+            border-radius: 22px;
+            padding: 22px 28px;
+            text-align: center;
+            color: #fff;
+            box-shadow: 0 0 36px rgba(255, 154, 74, 0.18);
+        }
+        .w-easter-carrots i { color: #ff9a4a; font-size: 2rem; margin-bottom: 8px; }
+        .w-easter-carrots h2 {
+            font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase;
+            color: #ff9a4a; margin-bottom: 8px;
+        }
+        .count {
+            font-family: var(--font-heading);
+            font-size: 3.1rem;
+            line-height: 1.1;
+            text-shadow: 0 3px 0 #c2410c;
+            font-variant-numeric: tabular-nums;
+        }
+        .sub { margin-top: 12px; color: #c4b5fd; font-weight: 700; font-size: 0.9rem; }
+    </style>
+</head>
+<body class="obs-mode">
+    <div class="obs-widget w-easter-carrots">
+        <i class="fas fa-carrot"></i>
+        <h2>Carrots Eaten</h2>
+        <div class="count" id="count">0</div>
+        <div class="sub" id="sub">Snack fuel for the hop</div>
+    </div>
+    <script src="../js/obs.js"></script>
+    <script src="../js/easter.js"></script>
+    <script>
+        async function start() {
+            const data = await loadEasterRoute();
+            function tick() {
+                const state = easterState(data);
+                document.getElementById('count').innerText = easterFormatNumber(state.carrots);
+                if (state.phase === 'waiting' || state.phase === 'prelaunch') {
+                    document.getElementById('sub').innerText = 'Saving appetite for takeoff';
+                } else if (state.phase === 'done') {
+                    document.getElementById('sub').innerText = `${easterFormatNumber(state.carrotsTotal)} carrots · Well earned`;
+                } else {
+                    document.getElementById('sub').innerText = `${easterFormatNumber(Math.max(0, state.carrotsTotal - state.carrots))} still in the snack bag`;
+                }
+            }
+            setInterval(tick, 1000);
+            tick();
+        }
+        start().catch((err) => console.error(err));
+    </script>
+</body>
+</html>

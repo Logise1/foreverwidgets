@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easter Stop Photo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/easter.css">
+    <style>
+        .polaroid {
+            width: 360px;
+            background: #fffdf7;
+            border-radius: 8px;
+            padding: 14px 14px 22px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+            transform: rotate(-2deg);
+        }
+        .photo {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #1b1433 center / cover no-repeat;
+            border-radius: 4px;
+        }
+        .caption {
+            margin-top: 12px;
+            text-align: center;
+        }
+        .caption strong {
+            display: block;
+            font-family: var(--font-heading);
+            font-size: 1.7rem;
+            color: #1b1433;
+            line-height: 1.1;
+        }
+        .caption span {
+            display: block;
+            margin-top: 4px;
+            font-weight: 700;
+            color: #ff6fa3;
+            font-size: 0.92rem;
+        }
+    </style>
+</head>
+<body class="obs-mode">
+    <div class="obs-widget polaroid">
+        <div id="photo" class="photo"></div>
+        <div class="caption">
+            <strong id="city">Loading...</strong>
+            <span id="region"></span>
+        </div>
+    </div>
+    <script src="../js/obs.js"></script>
+    <script src="../js/easter.js"></script>
+    <script>
+        async function start() {
+            const data = await loadEasterRoute();
+            function tick() {
+                const state = easterState(data);
+                const stop = (state.isFlying && state.next) ? state.next : (state.current || data.route[0]);
+                document.getElementById('city').innerText = easterFriendlyName(stop.city);
+                document.getElementById('region').innerText = stop.region && !String(stop.region).startsWith('pt-')
+                    ? stop.region
+                    : 'Easter Island, Chile';
+                document.getElementById('photo').style.backgroundImage = stop.photo_url ? `url('${stop.photo_url}')` : 'none';
+            }
+            setInterval(tick, 2000);
+            tick();
+        }
+        start().catch((err) => console.error(err));
+    </script>
+</body>
+</html>

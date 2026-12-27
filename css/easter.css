@@ -1,0 +1,17 @@
+:root {
+    --easter-pink: #ff6fa3;
+    --easter-pink-deep: #e85a8c;
+    --easter-lavender: #9b8cff;
+    --easter-mint: #32c97a;
+    --easter-gold: #f9c329;
+    --easter-sky: #5caeff;
+    --easter-bg: #1b1433;
+    --easter-panel: #261d45;
+}
+
+.easter-card {
+    background: linear-gradient(160deg, #261d45 0%, #1b1433 100%);
+    color: #fff;
+    border: 3px solid var(--easter-pink);
+    box-shadow: 0 12px 36px rgba(255, 111, 163, 0.22);
+}
