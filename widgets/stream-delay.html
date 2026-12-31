@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream Delay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Montserrat:wght@800&display=block" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: transparent;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ticket {
+            position: relative;
+            display: flex;
+            align-items: stretch;
+            filter: drop-shadow(0 4px 15px rgba(0, 0, 0, 0.25));
+        }
+
+        .peak {
+            width: 0;
+            height: 0;
+            align-self: center;
+            border-top: 18px solid transparent;
+            border-bottom: 18px solid transparent;
+            flex-shrink: 0;
+        }
+        .peak.left {
+            border-right: 14px solid #6A1B9A;
+            margin-right: -1px;
+        }
+        .peak.right {
+            border-left: 14px solid #6A1B9A;
+            margin-left: -1px;
+        }
+
+        .frame {
+            display: grid;
+            grid-template-columns: 16px auto 16px;
+            grid-template-rows: 16px auto 16px;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .seg {
+            min-width: 16px;
+            min-height: 16px;
+            background: #6A1B9A;
+        }
+        .s0 { grid-area: 1 / 1 / 2 / 4; }
+        .s1 { grid-area: 2 / 3 / 3 / 4; }
+        .s2 { grid-area: 3 / 1 / 4 / 4; }
+        .s3 { grid-area: 2 / 1 / 3 / 2; }
+
+        .inner {
+            grid-area: 2 / 2 / 3 / 3;
+            background: #14080c;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 28px 10px;
+            min-width: 220px;
+        }
+
+        .number-wrapper {
+            height: 56px;
+            min-width: 168px;
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 2px;
+        }
+
+        .number {
+            font-family: 'Lobster', cursive;
+            color: #fff;
+            font-size: 50px;
+            line-height: 1;
+            white-space: nowrap;
+            letter-spacing: 0.04em;
+        }
+
+        .unit {
+            font-family: 'Montserrat', sans-serif;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            line-height: 1;
+            transform: translateY(-4px);
+        }
+
+        .ticket.is-waiting .number,
+        .ticket.is-waiting .unit {
+            opacity: 0.38;
+        }
+
+        .label {
+            font-family: 'Montserrat', sans-serif;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="ticket is-waiting" id="ticket">
+        <div class="peak left" id="peak-l"></div>
+        <div class="frame">
+            <div class="seg s0" data-i="0"></div>
+            <div class="seg s1" data-i="1"></div>
+            <div class="seg s2" data-i="2"></div>
+            <div class="seg s3" data-i="3"></div>
+            <div class="inner">
+                <div class="number-wrapper" id="value-wrapper">
+                    <span class="number" id="value">--.--</span>
+                    <span class="unit">s</span>
+                </div>
+                <span class="label">DELAY</span>
+            </div>
+        </div>
+        <div class="peak right" id="peak-r"></div>
+    </div>
+
+    <script src="../js/obs.js"></script>
+    <script src="../js/stream-delay.js"></script>
+    <script>
+        const videoId = requireParam('videoId');
+        const ticket = document.getElementById('ticket');
+        const segs = [...document.querySelectorAll('.seg')];
+        const peakL = document.getElementById('peak-l');
+        const peakR = document.getElementById('peak-r');
+        const valueEl = document.getElementById('value');
+
+        let lastCode = -1;
+        let lastPainted = '';
+        let shown = null;
+        let lastRaw = null;
+
+        function paintBorder() {
+            const frame = delayEncode(Date.now());
+            if (frame.code === lastCode) return;
+            lastCode = frame.code;
+            for (let i = 0; i < segs.length; i++) {
+                segs[i].style.background = frame.colors[i];
+            }
+            peakL.style.borderRightColor = frame.colors[3];
+            peakR.style.borderLeftColor = frame.colors[1];
+        }
+
+        connectStreamDelay(videoId, {
+            onDelay(data) {
+                const sec = Number(data.delay);
+                if (!Number.isFinite(sec) || sec < 0) return;
+                lastRaw = sec;
+                if (shown == null) shown = sec;
+                ticket.classList.remove('is-waiting');
+            }
+        });
+
+        function tick() {
+            paintBorder();
+            if (lastRaw != null) {
+                shown = shown + (lastRaw - shown) * 0.18;
+                const text = shown.toFixed(2);
+                if (text !== lastPainted) {
+                    valueEl.textContent = text;
+                    lastPainted = text;
+                }
+            }
+            requestAnimationFrame(tick);
+        }
+        paintBorder();
+        requestAnimationFrame(tick);
+    </script>
+</body>
+</html>

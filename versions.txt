@@ -1,0 +1,63 @@
+# Widget versions. Bump a widget's number after you change it.
+# Every overlay GETs this file once a minute. If its number
+# changed, it shows UPDATE! and reloads after 3 seconds.
+#
+# Format: widget-id  version
+
+chat-activity 1
+chat-avatars 1
+chat-effects 1
+chat-giveaway 1
+chat-highlight 1
+chat-latest 1
+chat-overlay 1
+chat-paid 1
+chat-poll 1
+chat-qa 1
+chat-status 1
+chat-top 1
+countdown 1
+custom-countdown 1
+datetime 1
+easter-carrots 1
+easter-city 1
+easter-countdown 1
+easter-eggs 1
+easter-facts 1
+easter-journey-end 1
+easter-lower 1
+easter-now 1
+easter-photo 1
+easter-progress 1
+easter-route 1
+easter-route-wide 1
+easter-toast 1
+easter-upcoming 1
+event-schedule 1
+event-schedule-compact 1
+journey-end 1
+latest 1
+marquee 1
+ny-countdown 1
+ny-facts 1
+ny-schedule 1
+ny-schedule-compact 1
+ny-toast 1
+route 1
+santa-city 1
+santa-countdown 1
+santa-facts 1
+santa-gifts 1
+santa-lower 1
+santa-now 1
+santa-postcard 1
+santa-progress 1
+santa-route 1
+santa-route-wide 1
+santa-toast 1
+santa-upcoming 1
+social 1
+stream 1
+stream-delay 1
+subgoal 1
+views 1

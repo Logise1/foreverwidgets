@@ -867,6 +867,12 @@
                         fields: [{ key: 'videoId', label: 'YouTube Video ID', placeholder: 'dQw4w9WgXcQ' }]
                     },
                     {
+                        id: 'stream-delay', file: 'stream-delay.html', title: 'Stream Delay', desc: 'Countdown-style ticket. The stylized border encodes UTC time so ytstats can read delay from 480p anywhere on screen.', icon: 'fa-stopwatch',
+                        tags: 'delay latencia ws ytstats utc gmt faro beacon',
+                        hint: 'One OBS browser source, place it anywhere on the stream. Paste the Video ID. The ticket border slowly flashes the UTC timestamp; ytstats watches 480p and pushes delay over WebSocket as __.__s.',
+                        fields: [{ key: 'videoId', label: 'YouTube Video ID', placeholder: 'cwFdM7uDY3E' }]
+                    },
+                    {
                         id: 'datetime', file: 'datetime.html', title: 'Date & Time', desc: 'Current date and time.', icon: 'fa-clock',
                         fields: [
                             { key: 'timezone', label: 'Timezone', type: 'timezone', value: 'Europe/London' },
