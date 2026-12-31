@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Already in New Year</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/newyear.css">
+    <style>
+        .w-ny-list {
+            background: #0f172a;
+            color: white;
+            padding: 15px;
+            border-radius: 20px;
+            border: 2px solid #334155;
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+        }
+        .w-ny-list h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ffd700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .item {
+            padding: 8px;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+        .item:first-child {
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+        .item.just-in {
+            animation: ny-in 0.55s ease-out;
+        }
+        .city { font-size: 0.9rem; font-weight: 700; }
+        .time {
+            font-size: 1rem;
+            font-family: ui-monospace, Consolas, monospace;
+            font-weight: 700;
+            color: #ffd700;
+            white-space: nowrap;
+        }
+        .empty {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 12px 8px;
+        }
+        @keyframes ny-in {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="obs-mode">
+    <div class="obs-widget w-ny-list">
+        <h3>
+            <span><i class="fas fa-glass-cheers"></i> Celebrating</span>
+            <span id="year-label"></span>
+        </h3>
+        <div id="list"></div>
+    </div>
+    <script src="../js/obs.js"></script>
+    <script src="../js/newyear.js"></script>
+    <script>
+        const limit = Math.max(1, Math.min(38, Number(qs('count', '12')) || 12));
+        const listEl = document.getElementById('list');
+        const yearEl = document.getElementById('year-label');
+
+        function tick() {
+            const items = nyCelebrating().slice(0, limit);
+            yearEl.textContent = items[0] ? String(items[0].year) : String(nyTargetYear());
+
+            if (!items.length) {
+                if (!listEl.querySelector('.empty')) {
+                    listEl.innerHTML = '<div class="empty">Waiting for the first midnight…</div>';
+                }
+                return;
+            }
+            listEl.querySelector('.empty')?.remove();
+
+            const keys = items.map((item) => String(item.offset));
+            [...listEl.children].forEach((node) => {
+                if (!keys.includes(node.dataset.offset)) node.remove();
+            });
+
+            items.forEach((item, index) => {
+                const key = String(item.offset);
+                let node = listEl.querySelector('[data-offset="' + key + '"]');
+                const isNew = !node;
+                if (!node) {
+                    node = document.createElement('div');
+                    node.className = 'item';
+                    node.dataset.offset = key;
+                    node.innerHTML = '<div class="city"></div><div class="time"></div>';
+                }
+                const at = listEl.children[index];
+                if (at !== node) listEl.insertBefore(node, at || null);
+                if (isNew) {
+                    node.classList.add('just-in');
+                    setTimeout(() => node.classList.remove('just-in'), 600);
+                }
+                const city = item.label.split(',')[0];
+                const cityEl = node.querySelector('.city');
+                if (cityEl.textContent !== city) cityEl.textContent = city;
+                node.querySelector('.time').textContent =
+                    item.elapsed < 5000 ? 'NOW!' : nyFormatTime(item.elapsed);
+            });
+        }
+
+        setInterval(tick, 250);
+        tick();
+    </script>
+</body>
+</html>

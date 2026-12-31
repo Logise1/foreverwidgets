@@ -661,6 +661,21 @@
                     { id: 'ny-countdown', file: 'ny-countdown.html', title: 'Next Midnight Countdown', desc: 'Counts down to the nearest timezone midnight.', icon: 'fa-clock', fields: [] },
                     { id: 'ny-schedule', file: 'ny-schedule.html', title: 'Incoming New Years (Large)', desc: 'Detailed cards for the next 3 zones.', icon: 'fa-list-ul', fields: [] },
                     { id: 'ny-schedule-compact', file: 'ny-schedule-compact.html', title: 'Incoming New Years (Compact)', desc: 'Small list of upcoming zones.', icon: 'fa-compress-alt', fields: [] },
+                    {
+                        id: 'ny-celebrating', file: 'ny-celebrating.html', title: 'Already in New Year',
+                        desc: 'Places that have already hit midnight. Each new zone jumps to the top.',
+                        icon: 'fa-glass-cheers', tags: 'new year celebrating midnight',
+                        hint: 'Same list as Incoming, but for zones already in the new year. Newest midnight is inserted at the top.',
+                        fields: [
+                            { key: 'count', label: 'Zones to show', type: 'select', value: '12', options: [
+                                { value: '8', label: '8' },
+                                { value: '12', label: '12' },
+                                { value: '16', label: '16' },
+                                { value: '24', label: '24' },
+                                { value: '38', label: 'All' }
+                            ] }
+                        ]
+                    },
                     { id: 'ny-toast', file: 'ny-toast.html', title: 'Celebration Toast', desc: 'Pop-up for the current New Year.', icon: 'fa-glass-martini-alt', fields: [] },
                     { id: 'ny-facts', file: 'ny-facts.html', title: 'New Year Facts', desc: 'Rotating fun facts every 20 seconds.', icon: 'fa-lightbulb', fields: [] }
                 ]

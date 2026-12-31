@@ -37,7 +37,8 @@ event-schedule 1
 event-schedule-compact 1
 journey-end 1
 latest 1
-marquee 1
+marquee 2
+ny-celebrating 1
 ny-countdown 1
 ny-facts 1
 ny-schedule 1

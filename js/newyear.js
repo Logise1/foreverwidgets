@@ -87,14 +87,29 @@ function eventUpcoming(dateStr, timeStr = '00:00', keepMs = 5000) {
     return upcoming;
 }
 
-function nyUpcoming(keepMs = 5000) {
-    const currentUTCTime = getNow();
-    const now = new Date(currentUTCTime);
-    let targetYear = now.getUTCFullYear();
+function nyTargetYear(now = getNow()) {
+    const year = new Date(now).getUTCFullYear();
     // Baker Island (UTC-12) is last: midnight there is 12:00 UTC on Jan 1
-    const lastNewYearUtc = Date.UTC(targetYear, 0, 1, 12, 0, 0);
-    if (currentUTCTime >= lastNewYearUtc) targetYear++;
-    return eventUpcoming(`${targetYear}-01-01`, '00:00', keepMs);
+    const lastNewYearUtc = Date.UTC(year, 0, 1, 12, 0, 0);
+    return now >= lastNewYearUtc ? year + 1 : year;
+}
+
+function nyUpcoming(keepMs = 5000) {
+    return eventUpcoming(`${nyTargetYear()}-01-01`, '00:00', keepMs);
+}
+
+function nyCelebrating() {
+    const currentUTCTime = getNow();
+    const year = nyTargetYear(currentUTCTime);
+    const midnightUtc = Date.UTC(year, 0, 1, 0, 0, 0);
+    const list = [];
+    NY_TIMEZONES.forEach((tz) => {
+        const time = midnightUtc - (tz.offset * 3600 * 1000);
+        const elapsed = currentUTCTime - time;
+        if (elapsed >= 0) list.push({ ...tz, time, elapsed, year });
+    });
+    list.sort((a, b) => a.elapsed - b.elapsed);
+    return list;
 }
 
 function updateReel(container, targetText) {

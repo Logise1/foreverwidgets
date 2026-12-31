@@ -26,39 +26,25 @@
         .track {
             display: inline-flex;
             align-items: center;
-            gap: 4rem;
             will-change: transform;
+            backface-visibility: hidden;
         }
-        .track span {
+        .chunk {
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .chunk span {
             font-size: 1.5rem;
             font-weight: 700;
             text-transform: uppercase;
             flex-shrink: 0;
         }
-        .track.loop {
-            animation-name: marquee-loop;
-            animation-timing-function: linear;
-            animation-iteration-count: infinite;
-        }
-        .track.once {
-            animation-name: marquee-once;
-            animation-timing-function: linear;
-            animation-iteration-count: 1;
-            animation-fill-mode: forwards;
-        }
-        @keyframes marquee-loop {
-            from { transform: translateX(0); }
-            to { transform: translateX(-50%); }
-        }
-        @keyframes marquee-once {
-            from { transform: translateX(100vw); }
-            to { transform: translateX(-100%); }
-        }
     </style>
 </head>
 <body class="obs-mode">
     <div class="obs-widget w-marquee" id="marquee">
-        <div class="track loop" id="track"></div>
+        <div class="track" id="track"></div>
     </div>
     <script src="../js/obs.js"></script>
     <script>
@@ -70,15 +56,16 @@
             pacifico: '"Pacifico", cursive',
             rubik: '"Rubik", sans-serif'
         };
-        const speeds = { slow: '28s', medium: '15s', fast: '8s', turbo: '4s' };
+        const speeds = { slow: 48, medium: 84, fast: 140, turbo: 240 };
 
-        const text = qs('text', 'Welcome to the Stream! • Subscribe!');
+        const text = qs('text', 'Welcome to the Stream! • Subscribe!').replace(/\s+/g, ' ').trim();
         const textColor = qs('textColor', '#ffffff');
         const bgColor = qs('bgColor', '#D42426');
         const borderColor = qs('borderColor', '#FFD700');
         const font = fonts[qs('font', 'outfit')] || fonts.outfit;
-        const duration = speeds[qs('speed', 'medium')] || speeds.medium;
+        const pxPerSec = speeds[qs('speed', 'medium')] || speeds.medium;
         const repeat = qs('repeat', 'yes') !== 'no';
+        const fancy = font.includes('Lobster') || font.includes('Pacifico');
 
         const bar = document.getElementById('marquee');
         const track = document.getElementById('track');
@@ -86,19 +73,69 @@
         bar.style.color = textColor;
         bar.style.borderTopColor = borderColor;
         bar.style.fontFamily = font;
-        track.style.animationDuration = duration;
-        track.className = 'track ' + (repeat ? 'loop' : 'once');
 
-        const copies = repeat ? 2 : 1;
-        for (let i = 0; i < copies; i++) {
+        let x = 0;
+        let chunkW = 0;
+        let lastTs = 0;
+        let onceDone = false;
+
+        function makePiece() {
             const span = document.createElement('span');
-            span.textContent = text;
-            if (font.includes('Lobster') || font.includes('Pacifico')) {
+            span.textContent = text + '\u00a0\u00a0\u00a0•\u00a0\u00a0\u00a0';
+            if (fancy) {
                 span.style.textTransform = 'none';
                 span.style.fontWeight = '400';
             }
-            track.appendChild(span);
+            return span;
         }
+
+        function build() {
+            track.innerHTML = '';
+            const chunk = document.createElement('span');
+            chunk.className = 'chunk';
+            chunk.appendChild(makePiece());
+            const minW = Math.max(bar.clientWidth, 1);
+            while (chunk.offsetWidth < minW && chunk.childElementCount < 40) {
+                chunk.appendChild(makePiece());
+            }
+            track.appendChild(chunk);
+            track.appendChild(chunk.cloneNode(true));
+            chunkW = chunk.getBoundingClientRect().width;
+            if (!repeat) x = -bar.clientWidth;
+            else x = x % Math.max(chunkW, 1);
+        }
+
+        function tick(now) {
+            if (!lastTs) lastTs = now;
+            const dt = Math.min(0.05, (now - lastTs) / 1000);
+            lastTs = now;
+
+            if (!onceDone && chunkW > 0) {
+                x += pxPerSec * dt;
+                if (repeat) {
+                    if (x >= chunkW) x -= chunkW;
+                } else if (x >= chunkW + bar.clientWidth) {
+                    x = chunkW + bar.clientWidth;
+                    onceDone = true;
+                }
+                track.style.transform = 'translate3d(' + (-x) + 'px,0,0)';
+            }
+            requestAnimationFrame(tick);
+        }
+
+        const start = () => {
+            build();
+            requestAnimationFrame(tick);
+        };
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);
+        else start();
+
+        new ResizeObserver(() => {
+            if (onceDone) return;
+            const prev = lastTs;
+            build();
+            lastTs = prev;
+        }).observe(bar);
     </script>
 </body>
 </html>
